@@ -1,0 +1,28 @@
+---
+title: "Christian Geist"
+image: profile.png
+about:
+  id: hero-heading
+  template: trestles
+  image-shape: rectangle
+  links:
+    - icon: linkedin
+      text: LinkedIn
+      href: https://www.linkedin.com/in/christian-geist-15803a213/
+    - icon: github
+      text: Github
+      href: https://github.com
+---
+::: {#hero-heading}
+\
+\
+Hello, I am Chris,
+
+an aspiring [Computational Social Scientist](https://highlights.cis.upenn.edu/computational-social-science/ "Definition by UPenn").
+
+I am currently a Master's student at the [Institute for Analytical Sociology](https://liu.se/en/organisation/liu/iei/ias), at Linköping University in Sweden .
+
+This site serves as a digital CV and portfolio to showcase my proficiency in R programming for social scientific research and modelling.
+
+Simply use the navigation pane on the left. Have fun exploring :)
+:::

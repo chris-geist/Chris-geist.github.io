@@ -1,0 +1,8 @@
+---
+title: "tidyr"
+author: "Christian Geist"
+categories: [data wrangling, tidy data]
+---
+Restructuring datasets
+
+The `tidyr` package provides tools for restructuring datasets into tidy formats. It is particularly useful for transforming between wide and long data, separating or combining variables, and dealing with missing combinations of observations.

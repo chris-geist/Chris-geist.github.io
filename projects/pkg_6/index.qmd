@@ -1,0 +1,8 @@
+---
+title: "janitor"
+author: "Christian Geist"
+categories: [data cleaning, data quality]
+---
+Data-cleaning
+
+The `janitor` package provides convenient tools for common data-cleaning tasks. It is particularly useful for standardizing variable names, identifying duplicates, removing empty rows or columns, and producing simple frequency tables.

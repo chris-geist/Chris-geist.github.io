@@ -1,0 +1,8 @@
+---
+title: "readr"
+author: "Christian Geist"
+categories: [data import, data wrangling]
+---
+Importing and preparing data
+
+The `readr` package provides tools for importing rectangular data such as CSV and delimited text files. It also offers functions for parsing values and controlling variable types when turning raw information into analysis-ready data.

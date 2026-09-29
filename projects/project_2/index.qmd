@@ -1,0 +1,258 @@
+---
+title: "From a Physical Coffee Menu to Tidy Data in R"
+author: "Christian Geist"
+categories: [code, data wrangling, visualization]
+image: "image.jpg"
+format:
+  html:
+    toc: true
+    code-fold: true
+    theme: cosmo
+---
+### Project Overview
+
+Not all data begins as a spreadsheet. In this project, I worked with a physical coffee shop menu and transformed information designed to be read visually into a structured dataset that can be analyzed in R.
+
+![](menu.png){width=40%}
+
+The menu lists different categories of drinks, individual products, available cup sizes, and prices. However, these pieces of information are communicated through the layout of the menu rather than through rows and columns. This makes the first step a data-modeling problem: deciding what should count as an observation and how information from the physical menu should be represented as variables.
+
+I first transcribed part of the menu into a **wide-format dataset**, where each row represents a drink and separate columns store the prices for the available cup sizes. I then reshaped this table into a **long, tidy dataset**, where each available drink-size-price combination represents one observation.
+
+Finally, I used the resulting data to compare how prices change with cup size across drinks.
+
+### Packages
+
+```{r echo=TRUE, eval=FALSE}
+library(tidyverse)
+```
+
+```{r include=FALSE}
+library(tidyverse)
+```
+
+### From a Physical Menu to Data
+
+The original menu is designed for people rather than statistical software. Information about a drink is communicated through several visual elements:
+
+- drinks are grouped under category headings
+- drink names identify individual products
+- columns and cup colors represent different sizes
+- prices appear at the intersection of drinks and sizes
+- some drinks are not available in every size
+
+
+Before entering the information into R, these visual relationships therefore need to be translated into an explicit data structure.
+
+For this project, I focus on three sections of the menu:
+
+- Traditional
+- Espresso Bar
+- Batch Brewed Coffee
+
+The main variables I identified are the drink category, drink name, cup size, and price.
+
+### Creating the Digital Dataset
+
+My first representation of the menu uses **wide format**. Each drink is represented by one row, while the prices associated with the different cup sizes are stored in separate columns.
+
+```{r}
+category <- c(
+  rep("TRADITIONAL", 2),
+  rep("ESPRESSO BAR", 6),
+  rep("BATCH BREWED COFFEE", 4)
+)
+
+drink <- c(
+  "Espresso",
+  "Macchiato",
+  "Americano",
+  "Cappuccino",
+  "Latte",
+  "House Vanilla Latte",
+  "Mocha",
+  "Hot Chocolate",
+  "To go Drip Coffee",
+  "Dine in Drip Coffee",
+  "Café Au Lait",
+  "Classic Cold Brew"
+)
+
+white <- c(
+  2.95, 3.50,
+  3.25, 4.25, 4.25, 5.00, 5.00, 3.75,
+  3.50, 3.50, 3.50, NA
+)
+
+blue <- c(
+  NA, NA,
+  3.75, 5.00, 5.00, 5.75, 5.75, 4.50,
+  4.00, NA, 4.25, NA
+)
+
+iced <- c(
+  NA, NA,
+  4.25, NA, 5.50, 6.25, 6.25, NA,
+  4.50, NA, NA, 5.25
+)
+
+drinks_wide <- data.frame(
+  category,
+  drink,
+  white,
+  blue,
+  iced
+)
+
+drinks_wide
+```
+
+
+The resulting table has one row for each drink and three possible price columns: `white`, `blue`, and `iced`.
+
+### Representing Unavailable Combinations
+
+One of the main challenges in transcribing the menu is that not every drink is sold in every cup size. For example, Americano has prices for all three sizes, while Cappuccino has no iced price. Traditional drinks such as Espresso and Macchiato are not offered using this three-size system at all.
+
+Rather than entering a price that does not exist, I use `NA` to represent these unavailable drink-size combinations. This allows all drinks to follow the same column structure without treating an unavailable size as an actual observation.
+
+```{r}
+drinks_wide |>
+  select(drink, white, blue, iced)
+```
+
+Although this wide representation follows the visual structure of the menu quite closely, it is not necessarily the most useful structure for analysis.
+
+### Reshaping the Data
+
+In the wide dataset, cup size is effectively stored in the column names `white`, `blue`, and `iced`, while the values inside those columns are prices.
+
+For analysis, I want cup size to be a variable of its own. I therefore reshape the dataset from wide to long format using `pivot_longer()`.
+
+```{r}
+drinks_tidy <- drinks_wide |>
+  pivot_longer(
+    cols = c(white, blue, iced),
+    names_to = "size",
+    values_to = "price",
+    values_drop_na = TRUE
+  )
+
+drinks_tidy
+```
+
+
+The structure has now changed from: **one row per drink** to **one row per available drink-size-price combination.**
+
+The variables are now explicitly represented as:
+
+- `category`: the section of the menu
+- `drink`: the individual product
+- `size`: the available cup size
+- `price`: the price for that particular drink and size
+
+The `values_drop_na = TRUE` argument is important here because the missing values in the wide dataset represent combinations that do not exist on the menu. Dropping them means the long dataset contains only products and sizes that are actually available.
+
+### Checking the Tidy Dataset
+
+After restructuring the data, I inspect its structure before proceeding with the analysis.
+
+```{r}
+glimpse(drinks_tidy)
+```
+
+Unlike the original menu, the resulting dataset makes the relationship between a drink, its size, and its price explicit in every row. For example, the three prices of an Americano are no longer distributed across three separate columns. They appear as three observations belonging to the same drink.
+
+```{r}
+drinks_tidy |>
+filter(drink == "Americano")
+```
+
+This structure is particularly helpful for operations such as grouping observations by drink or size, calculating price differences, and visualizing how a variable changes across cup sizes.
+
+### Preparing Cup Size for Analysis
+
+Before comparing prices, I need to make sure R understands the intended order of the cup sizes. If `size` remains a character variable, there is no information telling R that white comes before blue and blue comes before iced. I therefore convert it to an ordered factor.
+
+```{r}
+drinks_tidy <- drinks_tidy |>
+  mutate(
+    size = factor(
+      size,
+      levels = c("white", "blue", "iced"),
+      ordered = TRUE
+      )
+    )
+```
+
+The sizes will now appear in the same progression as they do on the menu.
+
+### Identifying Drinks with Multiple Sizes
+
+To investigate price changes between cup sizes, a drink needs to have at least two available size-price combinations. 
+
+I can identify these drinks directly from the long dataset by grouping the observations by drink and counting how many observations belong to each one.
+
+```{r}
+drinks_multiple_sizes <- drinks_tidy |>
+  group_by(drink) |>
+  filter(n() > 1) |>
+  ungroup()
+
+drinks_multiple_sizes
+```
+
+This removes drinks for which there is no within-drink price change to compare, including the Traditional drinks, Dine in Drip Coffee, and Classic Cold Brew.
+
+This is an example of why the long format is useful: because each row represents an available drink-size combination, the number of rows within a drink tells us directly how many size options are available.
+
+### Visualizing Price Changes by Cup Size
+
+With the data in long format, cup size can be mapped to the x-axis and price to the y-axis. Observations belonging to the same drink can then be connected to show how its price changes across sizes.
+
+```{r}
+ggplot(
+  drinks_multiple_sizes,
+  aes(
+    x = size,
+    y = price,
+    group = drink
+    )
+  ) +
+  geom_line(color = "grey50") +geom_point(
+    aes(color = price),
+    size = 1.8
+    ) +
+  scale_color_gradient(
+    low = "orange",
+    high = "darkred"
+    ) +
+  facet_wrap(~ drink) +
+  labs(
+    title = "Price Increase by Cup Size",
+    x = "Cup Size",
+    y = "Price in USD",
+    color = "Price in USD"
+    ) +
+  theme_minimal()
+```
+
+Faceting the visualization gives every drink its own panel. This is helpful because several drinks have identical or very similar prices, which would cause their lines to overlap if they were all drawn in a single plot.
+
+### Interpreting the Price Patterns
+
+The visualization reveals that the relationship between cup size and price is not identical for every drink. 
+
+For Americano and To Go Drip Coffee, prices increase consistently from white to blue to iced. Drinks such as Cappuccino, Café Au Lait, and Hot Chocolate only have two of the three sizes represented, so their price differences can only be compared between the available options.
+
+For Latte, House Vanilla Latte, and Mocha, the increase from white to blue is larger than the increase from blue to iced. These drinks are also among the more expensive products represented in the data.
+
+This pattern could make the final upgrade from blue to iced appear relatively inexpensive compared with the previous increase (decoy-effect). However, the menu data alone is not sufficient to establish whether this reflects an intentional pricing strategy or whether the largest size actually provides better value.
+
+### Conclusion
+
+This project demonstrates how information that was never originally created as a dataset can be transformed into an analysis-ready form.
+
+More broadly, the project demonstrates that data analysis often begins before any statistical calculation takes place. Decisions about what an observation represents, how variables are encoded, and how information is structured determine what can later be analyzed.
+
+By converting the physical menu into a tidy dataset, information designed primarily for customers becomes structured data that can be grouped, compared, visualized, and analyzed in R.

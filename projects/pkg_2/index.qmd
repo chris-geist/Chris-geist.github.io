@@ -1,0 +1,8 @@
+---
+title: "dplyr"
+author: "Christian Geist"
+categories: [data wrangling, data cleaning]
+---
+Manipulating datasets 
+
+The `dplyr` package provides tools for manipulating datasets in R. It is useful for filtering observations, selecting and creating variables, sorting data, calculating summaries, grouping observations, and joining datasets.

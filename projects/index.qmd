@@ -1,0 +1,49 @@
+---
+description:
+  
+  This page provides an overview of projects that showcase my proficiency in R programming for different types of tasts and analyses.
+listing:
+  - id: ehr
+    max-description-length: 500
+    image-height: 150px
+    fields: [image, title, description]
+    contents: 
+      - project_1
+      - project_2
+      - project_3
+    type: grid
+    grid-item-border: false
+    
+  - id: packages
+    max-description-length: 80
+    image-height: 250px
+    fields: [title, description]
+    contents: 
+      - pkg_1
+      - pkg_2
+      - pkg_3
+      - pkg_4
+      - pkg_5
+      - pkg_6
+    type: table
+    grid-item-border: false
+    sort-ui: false
+    filter-ui: false
+    
+---
+## Projects 
+
+::: {#ehr}
+:::
+
+
+
+## Packages 
+
+::: {#packages}
+:::
+
+
+
+
+

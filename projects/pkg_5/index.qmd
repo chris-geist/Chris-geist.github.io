@@ -1,0 +1,8 @@
+---
+title: "ggplot2"
+author: "Christian Geist"
+categories: [visualization, exploratory analysis]
+---
+Advanced data visualization
+
+The `ggplot2` package provides a flexible system for creating data visualizations in R. It allows variables to be mapped to visual properties and combined with different geometric layers to explore and communicate patterns in social data.
