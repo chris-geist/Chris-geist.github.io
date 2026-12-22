@@ -1,24 +1,38 @@
 ---
-description:
-  
-  This page provides an overview of projects that showcase my proficiency in R programming for different types of tasts and analyses.
+description: |
+
+  This page provides an overview of research and data-science projects completed during my studies in Computational Social Science and International Business.
+
 listing:
-  - id: ehr
-    max-description-length: 500
+
+  - id: research
+  type: grid
+  image-height: 300px
+  max-description-length: 500
+  fields: [image, title, description]
+  contents:
+    - project_1
+    - project_5
+  grid-item-border: false
+
+
+
+  - id: rprojects
+    max-description-length: 220
     image-height: 150px
     fields: [image, title, description]
-    contents: 
-      - project_1
+    contents:
       - project_2
       - project_3
+      - project_4
     type: grid
     grid-item-border: false
-    
+
   - id: packages
     max-description-length: 80
     image-height: 250px
     fields: [title, description]
-    contents: 
+    contents:
       - pkg_1
       - pkg_2
       - pkg_3
@@ -31,19 +45,23 @@ listing:
     filter-ui: false
     
 ---
-## Projects 
+# Research Projects
 
-::: {#ehr}
+These projects showcase my research interests in sustainability transitions, misinformation, food systems, and computational social science.
+
+::: {#research}
 :::
 
+# R Programming Projects
 
+These projects demonstrate data cleaning, statistical modelling, visualization, and reproducible workflows in R.
 
-## Packages 
+::: {#rprojects}
+:::
+
+# Packages
+
+A collection of R packages I regularly use for data wrangling, visualization, modelling, and reporting.
 
 ::: {#packages}
 :::
-
-
-
-
-

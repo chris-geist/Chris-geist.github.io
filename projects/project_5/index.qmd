@@ -1,0 +1,271 @@
+---
+title: "Moral-Emotional Framing, Identity Protection, Scientific Authority Cues, and the Diffusion of Online Misinformation on Plant-Based Protein"
+author: "Christian Geist"
+categories: [research, misinformation, computational-social-science]
+image: "image.jpg"
+format:
+  html:
+    toc: true
+    code-fold: true
+    theme: cosmo
+---
+
+## Project Overview
+
+This project presents a research proposal developed as part of the Master's programme in Computational Social Science at Linköping University. 
+
+The proposed study investigates why some pieces of misinformation about plant-based protein spread further than others on social media, focusing on the message characteristics that may influence online diffusion. 
+
+The project combines insights from computational social science, digital sociology, misinformation research, and environmental communication to examine how content features shape the spread of misleading information related to sustainable diets. Beyond the specific case of plant-based protein, the study addresses a broader question central to contemporary social science:
+
+> Why do some pieces of misinformation diffuse more widely than others?
+<br>
+
+## Research Motivation
+
+Dietary shifts toward more plant-rich consumption patterns are widely recognized as an important component of climate mitigation, public health improvement, and sustainable food-system transformation. However, misinformation surrounding plant-based foods has increasingly emerged as a potential barrier to these transitions. 
+
+Although prior research demonstrates that false information often diffuses farther, faster, and more broadly than truthful information online, relatively little is known about which specific message characteristics contribute to this variation. The proposal therefore seeks to identify mechanisms through which misinformation gains visibility and spread on social-media platforms. 
+
+Understanding these mechanisms may contribute not only to misinformation research but also to broader discussions regarding environmental communication, sustainability transitions, and the role of digital information environments in shaping collective behaviour. 
+
+<br>
+
+## Research Question
+
+The central research question is:
+
+> What features of misinformation about plant-based protein circulating on social media are associated with greater diffusion? 
+
+More specifically, the project investigates:
+
+1. Which false or misleading claims about plant-based protein circulate online?
+2. Whether moral-emotional language is associated with greater diffusion.
+3. Whether identity-relevant framing influences diffusion.
+4. Whether scientific authority cues increase diffusion.
+5. Which social identities are most commonly invoked in plant-based protein misinformation.
+
+<br>
+
+## Theoretical Framework
+
+The proposal integrates three complementary theoretical perspectives that offer competing explanations for why misinformation spreads.
+
+### Moral-Emotional Contagion
+
+Research by Brady et al. suggests that content combining moral judgments with emotional language spreads more effectively through social networks than purely informational content. Moral-emotional expressions may increase engagement, sharing behaviour, and visibility. 
+
+Examples include messages that portray dietary choices as morally right or wrong while simultaneously invoking emotions such as disgust, fear, outrage, or pride.
+
+### Identity-Protective Cognition
+
+Building on the work of Dan M. Kahan, the proposal argues that misinformation may spread more effectively when it aligns with valued social identities or portrays these identities as threatened. 
+
+In the context of food consumption, relevant identities may include:
+
+- dietary identities
+- health-conscious lifestyles
+- environmental identities
+- cultural food traditions
+- broader social or political identities
+
+### Scientific Authority Cues
+
+The third mechanism concerns references to scientific expertise.
+
+Scientific authority cues include references to:
+
+- scientists
+- universities
+- research institutions
+- journals
+- studies
+- statistics
+- expert opinions
+
+Previous research suggests that these cues may enhance the perceived credibility of information, even when the underlying claims are misleading or false. 
+
+<br>
+
+## Why Plant-Based Protein?
+
+Plant-based protein misinformation offers a particularly valuable case for studying misinformation diffusion because all three theoretical mechanisms appear highly relevant within this domain. 
+
+Unlike many studies that focus on political misinformation, the proposal examines a topic situated at the intersection of:
+
+- sustainability
+- public health
+- food systems
+- consumer behaviour
+- environmental communication
+
+The project therefore contributes to both misinformation research and scholarship on sustainability transitions. 
+
+<br>
+
+## Research Design
+
+The proposed study applies computational social-science methods to analyse social-media content at scale.
+
+### Unit of Analysis
+
+The unit of analysis is an individual social-media post containing a false or misleading claim about plant-based protein. 
+
+### Data Collection
+
+The preferred platform is X (formerly Twitter), because reposting behaviour provides a direct measure of information diffusion and closely aligns with the existing literature on misinformation spread. Depending on data availability, alternative sources may also be considered.
+
+Potential misinformation posts will be identified through:
+
+1. Text mining based on previously documented misinformation claims.
+2. Exploratory analysis of discussions about plant-based protein.
+3. Manual verification of newly identified claims.
+4. Validation against fact-checking databases and scientific evidence. 
+
+To ensure reliability, a second coder will independently evaluate a subset of the dataset and intercoder agreement will be assessed using Cohen's κ. 
+
+<br>
+
+## Measures
+
+### Dependent Variable
+
+The primary outcome of interest is **diffusion**, operationalised as the number of reposts or reshares received by a social-media post. Additional indicators may include:
+
+- number of unique resharers
+- diffusion depth
+- diffusion breadth
+- network characteristics
+
+
+### Independent Variables
+
+The study focuses on three theoretically motivated explanatory variables:
+
+#### Moral-Emotional Language
+
+Detected using computational dictionaries such as the Moral Foundations Dictionary and emotion-related word lists.
+
+#### Identity-Relevant Framing
+
+Operationalised through:
+
+- references to social groups
+- ingroup-outgroup distinctions
+- identity affirmation
+- identity threats
+- shared group narratives
+
+#### Scientific Authority Cues
+
+Measured through references to:
+
+- scientists
+- studies
+- journals
+- universities
+- scientific institutions
+- quantitative evidence
+
+<br>
+
+## Analytical Strategy
+
+The study proposes a series of statistical models to examine the factors associated with greater diffusion.
+
+### Negative Binomial Regression
+
+Because repost counts are expected to exhibit substantial overdispersion, the primary analyses employ negative binomial regression models.
+
+The models include:
+
+- moral-emotional language
+- identity-relevant framing
+- scientific authority cues
+
+while controlling for:
+
+- follower count
+- account visibility
+- posting time
+
+### Interaction Effects
+
+To examine whether identity-related content amplifies the effects of moral-emotional language, the proposal includes an interaction term between the two variables. 
+
+### Robustness Checks
+
+As an additional validation step, logistic regression models will estimate whether a post is reshared at all, allowing comparison with existing research on misinformation diffusion. 
+
+<br>
+
+## Contributions
+
+The project seeks to contribute to multiple areas of research simultaneously.
+
+### Computational Social Science
+
+By combining computational text analysis with social theory, the study examines how message characteristics shape large-scale behavioural outcomes in digital environments.
+
+### Misinformation Research
+
+The project moves beyond the question of whether misinformation spreads and instead investigates why some misinformation spreads more successfully than others. 
+
+### Sustainability and Environmental Sociology
+
+The study examines informational barriers to sustainable food-system transitions and explores how misinformation may influence public engagement with environmentally beneficial dietary change. 
+
+<br>
+
+## Skills Demonstrated
+
+This project showcases competencies in:
+
+### Research Design
+
+- Theory-driven hypothesis development
+- Mechanism-based explanation
+- Observational research design
+
+### Computational Social Science
+
+- Text mining
+- Computational text analysis
+- Large-scale social-media data collection
+- Digital trace data analysis
+
+### Quantitative Methods
+
+- Count-data modelling
+- Negative binomial regression
+- Logistic regression
+- Interaction modelling
+
+### Substantive Expertise
+
+- Misinformation research
+- Environmental communication
+- Sustainability transitions
+- Food-system transformation
+- Digital sociology
+
+<br>
+
+## Why This Project Matters
+
+Sustainability transitions depend not only on technological innovation and policy change but also on information environments that shape public understanding and behaviour. As online misinformation becomes increasingly influential, understanding why misleading messages spread is essential for both researchers and practitioners seeking to support evidence-based environmental action. 
+
+By investigating the mechanisms underlying the diffusion of misinformation about plant-based protein, this project contributes to broader debates about sustainability transitions, public trust in science, and the social dynamics of digital communication. 
+
+<br>
+
+## Full Research Proposal
+
+The complete proposal can be viewed below.
+
+<iframe
+  src="Research_Proposal_Final.pdf"
+  width="100%"
+  height="1200px"
+  style="border:none;">
+</iframe>

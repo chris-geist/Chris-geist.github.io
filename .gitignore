@@ -1,5 +1,5 @@
-.DS_Store
-.Rhistory
+/.quarto/
 .Rproj.user/
-.quarto/
-
+.Rhistory
+.RData
+.DS_Store

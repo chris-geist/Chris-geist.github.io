@@ -6,7 +6,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="description" content="This page provides an overview of projects that showcase my proficiency in R programming for different types of tasts and analyses.">
+<meta name="description" content="This page provides an overview of research and data-science projects completed during my studies in Computational Social Science and International Business.">
 
 <title>index – CSS Portfolio Christian Geist</title>
 <style>
@@ -79,7 +79,7 @@ ul.task-list li input[type="checkbox"] {
 <script>
 
   window.document.addEventListener("DOMContentLoaded", function (_event) {
-    const listingTargetEl = window.document.querySelector('#listing-ehr .list');
+    const listingTargetEl = window.document.querySelector('#listing-research .list');
     if (!listingTargetEl) {
       // No listing discovered, do not attach.
       return; 
@@ -92,7 +92,35 @@ ul.task-list li input[type="checkbox"] {
     };
 
     window['quarto-listings'] = window['quarto-listings'] || {};
-    window['quarto-listings']['listing-ehr'] = new List('listing-ehr', options);
+    window['quarto-listings']['listing-research'] = new List('listing-research', options);
+
+    if (window['quarto-listing-loaded']) {
+      window['quarto-listing-loaded']();
+    }
+  });
+
+  window.addEventListener('hashchange',() => {
+    if (window['quarto-listing-loaded']) {
+      window['quarto-listing-loaded']();
+    }
+  })
+  
+
+  window.document.addEventListener("DOMContentLoaded", function (_event) {
+    const listingTargetEl = window.document.querySelector('#listing-rprojects .list');
+    if (!listingTargetEl) {
+      // No listing discovered, do not attach.
+      return; 
+    }
+
+    const options = {
+      valueNames: ['listing-image','listing-title','listing-description',{ data: ['index'] },{ data: ['categories'] },{ data: ['listing-date-sort'] },{ data: ['listing-file-modified-sort'] }],
+      
+      searchColumns: ["listing-title","listing-author","listing-image","listing-description"],
+    };
+
+    window['quarto-listings'] = window['quarto-listings'] || {};
+    window['quarto-listings']['listing-rprojects'] = new List('listing-rprojects', options);
 
     if (window['quarto-listing-loaded']) {
       window['quarto-listing-loaded']();
@@ -229,7 +257,8 @@ window.Quarto = {
     <h2 id="toc-title">On this page</h2>
    
   <ul>
-  <li><a href="#projects" id="toc-projects" class="nav-link active" data-scroll-target="#projects">Projects</a></li>
+  <li><a href="#research-projects" id="toc-research-projects" class="nav-link active" data-scroll-target="#research-projects">Research Projects</a></li>
+  <li><a href="#r-programming-projects" id="toc-r-programming-projects" class="nav-link" data-scroll-target="#r-programming-projects">R Programming Projects</a></li>
   <li><a href="#packages" id="toc-packages" class="nav-link" data-scroll-target="#packages">Packages</a></li>
   </ul>
 </nav>
@@ -240,22 +269,64 @@ window.Quarto = {
 
 
 
-<section id="projects" class="level2">
-<h2 class="anchored" data-anchor-id="projects">Projects</h2>
-<div id="listing-ehr" class="quarto-listing quarto-listing-container-grid">
+<section id="research-projects" class="level1">
+<h1>Research Projects</h1>
+<p>These projects showcase my research interests in sustainability transitions, misinformation, food systems, and computational social science.</p>
+<div id="listing-research" class="quarto-listing quarto-listing-container-grid">
 <div class="list grid quarto-listing-cols-3">
-<div class="g-col-1" data-index="0" data-categories="Y29kZSUyQ2FuYWx5c2lz" data-listing-file-modified-sort="1788986030736" data-listing-reading-time-sort="4" data-listing-word-count-sort="750">
+<div class="g-col-1" data-index="0" data-categories="cmVzZWFyY2glMkNzdXN0YWluYWJpbGl0eSUyQ21peGVkLW1ldGhvZHM=" data-listing-file-modified-sort="1796754546937" data-listing-reading-time-sort="2" data-listing-word-count-sort="222">
 <a href="../projects/project_1/index.html" class="quarto-grid-link">
-<div class="quarto-grid-item card h-100 card-left borderless">
+<div class="quarto-grid-item card h-100 card-left">
 <p class="card-img-top">
 <img loading="lazy" src="../projects/project_1/image.jpg" class="thumbnail-image card-img" style="height: 150px;">
 </p>
 <div class="card-body post-contents">
+<h5 class="no-anchor card-title listing-title" data-anchor-id="research-projects">
+Leveraging Capitalism for Sustainable Diets? The Role of Hard Discounters in Germany’s Protein Transition
+</h5>
+<div class="card-text listing-description delink">
+This bachelor’s thesis examined how market actors can contribute to more inclusive sustainability transitions within food systems.
+</div>
+</div>
+</div></a>
+</div>
+<div class="g-col-1" data-index="1" data-categories="cmVzZWFyY2glMkNtaXNpbmZvcm1hdGlvbiUyQ2NvbXB1dGF0aW9uYWwtc29jaWFsLXNjaWVuY2U=" data-listing-file-modified-sort="1796755463045" data-listing-reading-time-sort="6" data-listing-word-count-sort="1096">
+<a href="../projects/project_5/index.html" class="quarto-grid-link">
+<div class="quarto-grid-item card h-100 card-left">
+<p class="card-img-top">
+<img loading="lazy" src="../projects/project_5/image.jpg" class="thumbnail-image card-img" style="height: 150px;">
+</p>
+<div class="card-body post-contents">
 <h5 class="no-anchor card-title listing-title">
+Moral-Emotional Framing, Identity Protection, Scientific Authority Cues, and the Diffusion of Online Misinformation on Plant-Based Protein
+</h5>
+<div class="card-text listing-description delink">
+This project presents a research proposal developed as part of the Master’s programme in Computational Social Science at Linköping University.
+</div>
+</div>
+</div></a>
+</div>
+</div>
+<div class="listing-no-matching d-none">No matching items</div>
+</div>
+</section>
+<section id="r-programming-projects" class="level1">
+<h1>R Programming Projects</h1>
+<p>These projects demonstrate data cleaning, statistical modelling, visualization, and reproducible workflows in R.</p>
+<div id="listing-rprojects" class="quarto-listing quarto-listing-container-grid">
+<div class="list grid quarto-listing-cols-3">
+<div class="g-col-1" data-index="0" data-categories="Y29kZSUyQ2FuYWx5c2lz" data-listing-file-modified-sort="1788986030736" data-listing-reading-time-sort="4" data-listing-word-count-sort="750">
+<a href="../projects/project_4/index.html" class="quarto-grid-link">
+<div class="quarto-grid-item card h-100 card-left borderless">
+<p class="card-img-top">
+<img loading="lazy" src="../projects/project_4/image.jpg" class="thumbnail-image card-img" style="height: 150px;">
+</p>
+<div class="card-body post-contents">
+<h5 class="no-anchor card-title listing-title" data-anchor-id="r-programming-projects">
 Data Cleaning and Preparation of a Survey Dataset in R
 </h5>
 <div class="card-text listing-description delink">
-This project demonstrates a complete workflow for cleaning and preparing a survey dataset in R.
+This bachelor’s thesis examined how market actors can contribute to more inclusive sustainability transitions within food systems.
 </div>
 </div>
 </div></a>
@@ -296,8 +367,9 @@ Not all data begins as a spreadsheet. In this project, I worked with a physical 
 <div class="listing-no-matching d-none">No matching items</div>
 </div>
 </section>
-<section id="packages" class="level2">
-<h2 class="anchored" data-anchor-id="packages">Packages</h2>
+<section id="packages" class="level1">
+<h1>Packages</h1>
+<p>A collection of R packages I regularly use for data wrangling, visualization, modelling, and reporting.</p>
 <div id="listing-packages" class="quarto-listing quarto-listing-container-table">
 <table class="quarto-listing-table table">
 <thead>

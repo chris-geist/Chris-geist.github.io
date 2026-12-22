@@ -12,11 +12,11 @@ image: profile.png
 
 ::: {.columns}
 
-::: {.column width="30%"}
+::: {.column width="40%"}
 
-![](profile.png){width=85%}
+![](profile.jpg){width=85%}
 
-📍 | Berlin, Germany
+📍 | Norrköping, Sweden
 
 📧 | christiangeist@mail.de
 
@@ -24,14 +24,13 @@ image: profile.png
 
 ### Research Interests
 
-- Sustainability Transitions
+- Inclusive Sustainability Transitions
 - Diffusion of Online Misinformation
-- Behavioral and Cultural Dynamics
-- Human Identity Formation
+- Identity-Protective Cognition
+- Attitude-behavior Gaps
+- Consumer behavior & Food Systems
+- Social & Cultural Mechanisms
 - Computational Social Science
-- Social Network Analysis
-- Computational Text Analysis
-- Agent-Based Modelling
 
 ### Languages
 
@@ -47,8 +46,16 @@ image: profile.png
 
 - R (advanced)
 - SQL (intermediate)
+- Excel (advanced)
 - SPSS (intermediate)
-- Excel (pro)
+
+**Methods**
+
+- Statistical Modelling
+- Regression Analysis
+- Survey Research
+- Mixed-Methods Research
+- Thematic Analysis
 
 **Software**
 
@@ -64,9 +71,13 @@ image: profile.png
 ::: {.column width="60%"}
 # About Me
 
-I am an aspiring **computational social scientist** interested in understanding how social behaviour, institutions, technologies, and collective outcomes emerge from complex human interactions. My academic background combines quantitative social science, economics and organizational studies, sustainability research, and applied data analytics.
+I am an aspiring **computational social scientist** interested in the social, cultural, and economic mechanisms shaping sustainable societal transformation.
 
-Across university research projects and data-intensive industry roles, I have developed expertise in statistical analysis, computational methods, text analysis, and evidence-based decision-making. My long-term goal is to contribute to research at the intersection of social systems, digital technologies, and societal transformation.
+My research focuses on questions such as why misinformation about plant-based protein diffuses online, how identities and moral-emotional narratives shape information sharing, and why individuals often fail to translate pro-environmental attitudes into behavior.
+
+Drawing on quantitative, qualitative, and computational methods, I seek to understand how social environments, institutions, markets, and digital platforms influence behavior and large-scale societal outcomes.
+
+Across academic research projects and data-intensive industry roles, I have developed experience in statistical analysis, computational methods, mixed-methods research, and evidence-based decision-making.
 
 # Education
 
@@ -78,18 +89,17 @@ Across university research projects and data-intensive industry roles, I have de
 <summary><strong>Institute Details</strong></summary>
 ![](IAS.png){width=80%}
 
-Founded by **Peter Hedström**, the *Institute for Analytical Sociology* (IAS) is an 
-internationally recognized research centre and one of Europe's powerhouses
-for computational social science.\
-Through social network analysis, statistics, and computational modelling, the affiliated research body investigates how individual behavior, social interaction, and network processes generate large-scale societal outcomes.\
-Research spans segregation, inequality, polarization, diffusion, cultural dynamics, social influence, and societal change.
+Founded by Peter Hedström, IAS is an internationally recognized centre for analytical sociology and computational social science. 
+
+Research focuses on identifying the mechanisms through which individual behavior, social interaction, and network processes generate large-scale societal outcomes, including segregation, inequality, diffusion, social influence, and societal change.
 
 </details>
 
 <details>
 <summary><strong>Program Details</strong></summary>
-The program was Europe's first Master's program in Computational Social Science, and combines Data Science with social theory and research methods.\
-Over two guided years, it trains students in statistical modelling, programming, network analysis, computational text analysis, and simulation, with particular emphasis on understanding how individual behavior and social interactions generate aggregate social outcomes.
+Europe's first Master's program in Computational Social Science, combining statistics, programming, computational methods, and social theory.
+
+The program trains students to investigate how individual behavior and social interactions generate aggregate social outcomes using quantitative, computational, and simulation-based approaches.
 
 </details>
 
@@ -106,16 +116,7 @@ Statistics and Data Science
 · Agent-Based Modelling
 
 **Research Environment:**
-Participation in IAS research seminars
-· Exposure to contemporary computational social science research
-· Interaction with internationally recognized scholars in analytical sociology
-
-**Faculty:**
-Peter Hedström
-· Jacob Habinek
-· Maria Brandén
-· Benjamin Jarvis
-· Marc Keuschnigg
+Participation in IAS research seminars and workshops with faculty and visiting scholars working in analytical sociology, computational social science, social networks, inequality, diffusion, and demographic research.
 
 ---
 
@@ -127,8 +128,9 @@ Peter Hedström
 <summary><strong>Details</strong></summary>
 ![](ESB.png){width=80%}
 
-ESB Business School is recognized as Germany’s leading public business school, having repeatedly received top rankings from WirtschaftsWoche.\
-Its international curriculum provided rigorous training in quantitative methods, economics, organizational systems, sustainability, and digital transformation, building a strong foundation for analyzing complex social and economic phenomena.
+The degree provided an interdisciplinary foundation in economics, quantitative methods, organizational systems, sustainability, and digital transformation.
+
+Through research projects, sustainability initiatives, and applied analytics, the program developed my interest in studying how markets, institutions, and organizations shape social behavior and societal outcomes.
 
 </details>
 
@@ -159,8 +161,9 @@ Delegate at the National Model United Nations (NMUN) 2025 in NYC
 <summary><strong>Details</strong></summary>
 ![](USYD.png){width=80%}
 
-The University of Sydney has historically been Australia's leading research institutions and consistently ranks among the top 20 worldwide.\
-My exchange studies provided an interdisciplinary perspective on political economy, environmental policy, technology governance, and cultural studies. This experience strengthened my interest in analyzing societal challenges through international and comparative perspectives.
+Exchange studies in political economy, environmental policy, technology governance, and cultural studies provided an international and interdisciplinary perspective on societal challenges.
+
+The experience strengthened my interest in sustainability transitions, institutional change, and comparative social research.
 </details>
 
 **Coursework:**
@@ -180,56 +183,62 @@ Distinction
 
 <details>
 <summary><strong>Details</strong></summary>
-7Learnings develops AI-driven pricing and retail optimization software used by large international retailers. Working at the interface of data science, engineering, and business strategy provided experience with applied machine learning systems, large-scale decision processes, and data-driven organizational behavior.
-</details>
 
+7Learnings develops AI-driven pricing and retail optimization software used by large international retailers. Working at the interface of data science, engineering, and product development provided exposure to large-scale decision systems, applied machine learning, user behaviour, and the challenges of translating empirical evidence into organisational decision-making.
+
+</details>
 
 **Selected Contributions:**
 
-- Coordinated collaboration between enterprise clients, engineers, product teams, and data scientists.
-- Conducted empirical investigations of platform performance and data-pipeline behavior.
-- Evaluated customer requirements through structured interviews and product discovery research.
-- Contributed to software development through GitHub workflows.
-- Supported UX modernization and product redesign initiatives.
+- Conducted empirical investigations of platform performance and data-pipeline behaviour using BigQuery, identifying recurring system inconsistencies and configuration issues.
+- Conducted qualitative customer research through structured interviews and product-discovery studies to identify user needs and behavioural patterns.
+- Collaborated with Data Science, Engineering, and Product teams to translate empirical findings into software-development priorities and platform improvements.
+- Contributed to software implementation through GitHub-based workflows, including configuration management and frontend improvements.
+- Supported UX modernisation through Figma-based prototyping and stakeholder feedback, contributing to the redesign of core platform interfaces.
 
 ---
 
 ### Program Manager Intern
+
 **Amazon · Berlin, Germany**\
 *Aug 2025 – Jan 2026*
 
 <details>
 <summary><strong>Details</strong></summary>
-The customer service vertical of Amazon provided an exceptional environment for large-scale data analysis, organizational experimentation, and operational research. The role involved analyzing behavioral and operational data across multiple international markets to support evidence-based decision-making.
-</details>
 
+An analytical role involving large-scale behavioural and operational data across international markets, supporting quantitative investigation of service processes, employee outcomes, and AI-assisted organisational systems.
+
+</details>
 
 **Selected Contributions:**
 
-- Conducted large-scale quantitative analyses across approximately 20 markets.
-- Applied regression analysis to investigate operational and behavioral outcomes.
-- Performed text mining on customer-service and escalation data.
-- Developed analytical models supporting process standardization and AI adoption.
-- Presented findings informing senior leadership decisions.
+- Conducted large-scale quantitative analyses across approximately 20 international markets and thousands of customer-service interactions.
+- Applied regression analysis to investigate relationships between operational occupancy, service quality, escalation patterns, and employee burnout.
+- Performed text-mining analyses on customer-service and escalation data.
+- Developed and evaluated analytical models supporting process standardisation and AI-assisted systems.
+- Communicated analytical findings to technical, operational, and product stakeholders, informing evidence-based decisions and process improvements.
 
 ---
 
 ### Business Development Intern
+
 **Amazon · Munich, Germany**\
 *Aug 2023 – Jan 2024*
 
 <details>
 <summary><strong>Details</strong></summary>
-Worked on data-driven growth initiatives involving customer behavior, digital marketplaces, recommendation systems, and sustainability-related product analysis.
-</details>
 
+Worked on projects involving customer behaviour, digital marketplaces, algorithmic decision systems, and sustainability-related product evaluations within a large-scale online platform environment.
+
+</details>
 
 **Selected Contributions:**
 
-- Investigated customer and marketplace behavior using quantitative analyses.
-- Evaluated algorithmic procurement errors and system performance.
-- Produced evidence-based recommendation documents for senior stakeholders.
-- Analyzed sustainability-related product and supply-chain data.
+
+- Investigated customer and marketplace behaviour using quantitative analyses of market and survey data.
+- Evaluated algorithmic procurement systems, identifying sources of error and contributing to a 4% reduction in out-of-stock rates.
+- Produced analytical reports synthesising evidence, findings, and recommendations for senior stakeholders.
+- Analysed sustainability-related product and supply-chain data supporting the implementation of Climate Pledge Friendly certification.
 
 
 # Research Experience
@@ -238,17 +247,27 @@ Worked on data-driven growth initiatives involving customer behavior, digital ma
 
 ### Leveraging Capitalism for Sustainable Diets? The Role of Hard Discounters in Germany's Protein Transition
 
-This mixed-methods thesis examined the role of hard discounters as market actors in facilitating an inclusive sustainability transition: the protein transition in Germany. By improving the accessibility of alternative protein and employing certain strategies in the retail environment that would drive adoption and normalization, they were explored as potential front-runners in the transition.\
-The project combined qualitative expert interviews and statistical regression analyses to explore whether food environment mechanisms can accelerate shifts toward plant-based food consumption, particularly for those historically underrepresented in such transitions.
+Supervisor: Elizabeth Hofvenschiöld
 
-**Methods:**
+- Exploratory sequential mixed-methods study examining how food retailers shape sustainable consumption and inclusive dietary transitions in Germany.
+- Conducted and analysed 6 semi-structured expert interviews with stakeholders from government, NGOs, retail, and industry using thematic analysis in MAXQDA.
+- Designed and administered a bilingual Qualtrics survey (N = 178); conducted data cleaning, scale construction, χ² testing, OLS regression, interaction modelling, and logistic regression in R.
 
-- Market research
-- Interviewing of industry and government actors
-- Qualitative content analysis using MAXQDA
-- Comparative analysis
-- Multiple Regression
-- Statistical Inference
+**Research Areas:**  
+Sustainability transitions · food systems · environmental sociology · consumer behaviour · social inequality
+
+## Working Paper in Preparation
+
+### Moral-Emotional Framing, Identity Protection, Scientific Authority Cues, and the Diffusion of Online Misinformation on Plant-Based Protein
+
+Developed within the Logic of Social Inquiry course in the M.Sc. program, taught by Jacob Habinek. Research proposal awarded Grade A. 
+
+- Computational social science project investigating mechanisms driving the diffusion of misinformation about plant-based protein on social media.
+- Integrates theories of moral-emotional contagion, identity-protective cognition, and scientific-authority cues to explain variation in misinformation diffusion.
+- Proposed methodology combines computational text analysis, content coding, and social-media trace data, drawing on negative binomial and logistic regression models to analyse diffusion patterns.
+
+**Research Areas:**  
+Computational social science · misinformation · online diffusion · science communication · sustainability transitions
 
 # Methodological Competencies
 
@@ -277,9 +296,6 @@ The project combined qualitative expert interviews and statistical regression an
 - Survey Methodology
 - Comparative Design
 
-# Academic Vision
-
-My research interests center on understanding how digital technologies, institutions, markets, and social networks shape collective behavior and social change. I am particularly interested in combining computational methods with social theory to study sustainability transitions, platform-mediated interactions, information diffusion, and large-scale social systems.
 :::
 
 

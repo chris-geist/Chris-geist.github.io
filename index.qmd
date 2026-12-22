@@ -1,6 +1,6 @@
 ---
 title: "Christian Geist"
-image: profile.png
+image: profile_wide.JPG
 about:
   id: hero-heading
   template: trestles
@@ -14,15 +14,15 @@ about:
       href: https://github.com
 ---
 ::: {#hero-heading}
-\
-\
 Hello, I am Chris,
 
 an aspiring [Computational Social Scientist](https://highlights.cis.upenn.edu/computational-social-science/ "Definition by UPenn").
 
-I am currently a Master's student at the [Institute for Analytical Sociology](https://liu.se/en/organisation/liu/iei/ias), at Linköping University in Sweden .
+I am currently a Master's student at the [Institute for Analytical Sociology](https://liu.se/en/organisation/liu/iei/ias) at Linköping University, Sweden.
 
-This site serves as a digital CV and portfolio to showcase my proficiency in R programming for social scientific research and modelling.
+My research interests lie in the social, cultural, and economic mechanisms shaping inclusive sustainability transitions. In particular, I am interested in the diffusion of misinformation surrounding plant-based protein, the role of identity, moral-emotional framing, and scientific cues in online discourse, and the mechanisms underlying attitude-behaviour gaps in high-consumption societies.
+
+This site serves as a digital CV and portfolio showcasing my research projects, analytical work, and applications of R for computational social science.
 
 Simply use the navigation pane on the left. Have fun exploring :)
 :::

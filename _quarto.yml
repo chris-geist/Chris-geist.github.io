@@ -3,12 +3,13 @@ project:
   output-dir: docs
 
 website:
+  site-url: https://chris-geist.github.io/
   page-navigation: true
   title: "CSS Portfolio Christian Geist"
 
   page-footer:
     left: "&copy; Copyright 2026, Christian Geist"
-    right: "This page is built with [Quarto](https://quarto.org/)."
+    right: "This page is built with Quarto."
 
   sidebar:
     pinned: true
