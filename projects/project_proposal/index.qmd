@@ -1,0 +1,48 @@
+---
+title: "Moral-Emotional Framing, Identity Protection, Scientific Authority Cues, and the Diffusion of Online Misinformation on Plant-Based Protein"
+author: "Christian Geist"
+categories: [research, misinformation, computational-social-science]
+image: "image.jpg"
+description: "A computational social science research proposal examining how message characteristics influence the diffusion of misinformation about plant-based proteins."
+format:
+  html:
+    toc: true
+    code-fold: true
+    theme: cosmo
+---
+
+## Project Overview
+
+Developed during my Master's programme in Computational Social Science at Linköping University, this research proposal investigates **why some misinformation about plant-based protein spreads more widely than others on social media**.
+
+The project connects misinformation research with sustainability transitions and environmental communication, examining how digital information environments may reinforce barriers to sustainable dietary change.
+
+Drawing on theories of moral-emotional contagion, identity-protective cognition, and perceived scientific authority, the study proposes three mechanisms that may explain differences in misinformation diffusion:
+
+- **Moral-emotional framing:** Whether emotionally charged moral language is associated with greater diffusion.
+- **Identity-relevant framing:** Whether messages invoking or threatening social identities spread more widely.
+- **Scientific authority cues:** Whether references to scientific expertise or evidence are associated with greater diffusion.
+
+## Proposed Research Design
+
+The study proposes a computational analysis of social-media posts containing false or misleading claims about plant-based protein.
+
+Using **computational text analysis**, the three message characteristics would be operationalised and examined in relation to repost counts through negative binomial regression, controlling for relevant account- and post-level characteristics.
+
+The proposed research aims to identify mechanisms underlying misinformation diffusion and contribute to a better understanding of how online communication may shape public engagement with sustainable food-system transitions.
+
+**Proposed methods:** Text mining · Computational text analysis · Content coding · Negative binomial regression · Interaction modelling
+
+<br>
+
+## Full Research Proposal
+
+Research_Proposal_Final.pdf{.btn .btn-primary}
+ 
+<iframe
+  src="Research_Proposal_Final.pdf"
+  width="100%"
+  height="1000px"
+  style="border:none;"
+  title="Research Proposal">
+</iframe>

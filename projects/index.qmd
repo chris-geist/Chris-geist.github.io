@@ -11,8 +11,8 @@ listing:
   max-description-length: 500
   fields: [image, title, description]
   contents:
-    - project_1
-    - project_5
+    - project_bachelor_thesis
+    - project_proposal
   grid-item-border: false
 
 
