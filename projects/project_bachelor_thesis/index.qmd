@@ -1,0 +1,40 @@
+---
+title: "Leveraging Capitalism for Sustainable Diets? The Role of Hard Discounters in Germany's Protein Transition"
+author: "Christian Geist"
+categories: [research, sustainability, mixed-methods]
+image: "image.jpg"
+description: "A mixed-methods investigation into the role of German hard discounters in promoting an inclusive transition toward sustainable diets."
+format:
+  html:
+    toc: true
+    code-fold: true
+    theme: cosmo
+---
+
+## Project Overview
+
+My bachelor's thesis in International Business at Reutlingen University investigated the role of major German hard discounters, such as Aldi and Lidl, in facilitating a more inclusive transition toward sustainable diets. Specifically, the study examined whether these retailers could broaden access to alternative protein products and encourage their adoption among different socioeconomic groups.
+
+The research employed an **exploratory sequential mixed-methods design**, combining six semi-structured expert interviews with a consumer survey (N = 178). Interview findings informed the survey design, while quantitative analyses in R examined associations between shopping behaviour, consumer characteristics, and alternative protein adoption.
+
+## Key Findings
+
+While hard discounters possess considerable potential to influence dietary transitions through their market reach and pricing strategies, the quantitative analysis found no significant association between shopping at hard discounters and alternative protein adoption.
+
+Instead, **affordability, availability, product placement, and labelling** emerged as important factors associated with adoption and perceived normalisation. The findings highlight the relevance of broader food environments and socioeconomic conditions in shaping participation in sustainability transitions.
+
+**Methods and tools:** Semi-structured interviews · Thematic analysis (MAXQDA) · Survey design (Qualtrics) · Regression modelling and hypothesis testing (R)
+
+<br>
+
+## Full Bachelor's Thesis
+
+[Download the full thesis](thesis.pdf){.btn .btn-primary}
+
+<iframe
+  src="thesis.pdf"
+  width="100%"
+  height="1000px"
+  style="border:none;"
+  title="Bachelor's Thesis">
+</iframe>
