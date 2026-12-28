@@ -12,7 +12,6 @@ listing:
   fields: [image, title, description]
   contents:
     - project_bachelor_thesis
-    - project_proposal
   grid-item-border: false
 
 
