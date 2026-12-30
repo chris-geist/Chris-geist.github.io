@@ -7,7 +7,7 @@ format:
     page-layout: full
     css: styles.css
 email: christiangeist@mail.de
-image: profile.png
+image: profile.jpg
 ---
 
 ::: {.columns}

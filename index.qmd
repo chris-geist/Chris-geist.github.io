@@ -1,6 +1,6 @@
 ---
 title: "Christian Geist"
-image: profile_wide.JPG
+image: headshot.png
 about:
   id: hero-heading
   template: trestles
