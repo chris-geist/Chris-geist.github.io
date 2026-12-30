@@ -7,8 +7,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 <meta name="author" content="Christian Geist">
+<meta name="description" content="Cleaning a survey dataset by standardising variables, resolving inconsistent values, handling missing data, and removing duplicates.">
 
-<title>Leveraging Capitalism for Sustainable Diets? The Role of Hard Discounters in Germany’s Protein Transition – CSS Portfolio Christian Geist</title>
+<title>Data Cleaning and Preparation of a Survey Dataset in R – CSS Portfolio Christian Geist</title>
 <style>
 /* Default styles provided by pandoc.
 ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -26,6 +27,41 @@ ul.task-list li input[type="checkbox"] {
   width: 0.8em;
   margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
   vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
 }
 </style>
 
@@ -143,8 +179,15 @@ ul.task-list li input[type="checkbox"] {
    
   <ul>
   <li><a href="#project-overview" id="toc-project-overview" class="nav-link active" data-scroll-target="#project-overview">Project Overview</a></li>
-  <li><a href="#research-skills-demonstrated" id="toc-research-skills-demonstrated" class="nav-link" data-scroll-target="#research-skills-demonstrated">Research Skills Demonstrated</a></li>
-  <li><a href="#full-thesis" id="toc-full-thesis" class="nav-link" data-scroll-target="#full-thesis">Full Thesis</a></li>
+  <li><a href="#initial-data-audit" id="toc-initial-data-audit" class="nav-link" data-scroll-target="#initial-data-audit">Initial Data Audit</a></li>
+  <li><a href="#standardising-income-data" id="toc-standardising-income-data" class="nav-link" data-scroll-target="#standardising-income-data">Standardising Income Data</a></li>
+  <li><a href="#harmonising-employment-status" id="toc-harmonising-employment-status" class="nav-link" data-scroll-target="#harmonising-employment-status">Harmonising Employment Status</a></li>
+  <li><a href="#correcting-implausible-ages" id="toc-correcting-implausible-ages" class="nav-link" data-scroll-target="#correcting-implausible-ages">Correcting Implausible Ages</a></li>
+  <li><a href="#reconciling-life-satisfaction-scales" id="toc-reconciling-life-satisfaction-scales" class="nav-link" data-scroll-target="#reconciling-life-satisfaction-scales">Reconciling Life-Satisfaction Scales</a></li>
+  <li><a href="#removing-duplicate-respondents" id="toc-removing-duplicate-respondents" class="nav-link" data-scroll-target="#removing-duplicate-respondents">Removing Duplicate Respondents</a></li>
+  <li><a href="#final-data-quality-assessment" id="toc-final-data-quality-assessment" class="nav-link" data-scroll-target="#final-data-quality-assessment">Final Data-Quality Assessment</a></li>
+  <li><a href="#exploratory-analysis" id="toc-exploratory-analysis" class="nav-link" data-scroll-target="#exploratory-analysis">Exploratory Analysis</a></li>
+  <li><a href="#conclusion" id="toc-conclusion" class="nav-link" data-scroll-target="#conclusion">Conclusion</a></li>
   </ul>
 </nav>
     </div>
@@ -153,14 +196,19 @@ ul.task-list li input[type="checkbox"] {
 
 <header id="title-block-header" class="quarto-title-block default">
 <div class="quarto-title">
-<h1 class="title">Leveraging Capitalism for Sustainable Diets? The Role of Hard Discounters in Germany’s Protein Transition</h1>
+<h1 class="title">Data Cleaning and Preparation of a Survey Dataset in R</h1>
   <div class="quarto-categories">
-    <div class="quarto-category">research</div>
-    <div class="quarto-category">sustainability</div>
-    <div class="quarto-category">mixed-methods</div>
+    <div class="quarto-category">R</div>
+    <div class="quarto-category">data cleaning</div>
+    <div class="quarto-category">data wrangling</div>
   </div>
   </div>
 
+<div>
+  <div class="description">
+    Cleaning a survey dataset by standardising variables, resolving inconsistent values, handling missing data, and removing duplicates.
+  </div>
+</div>
 
 
 <div class="quarto-title-meta">
@@ -181,31 +229,371 @@ ul.task-list li input[type="checkbox"] {
 </header>
 
 
-<section id="project-overview" class="level2">
-<h2 class="anchored" data-anchor-id="project-overview">Project Overview</h2>
-<p>This bachelor’s thesis examined how market actors can contribute to more inclusive sustainability transitions within food systems.</p>
-<p>Focusing on Germany’s protein transition, the project investigated whether major hard discounters such as Aldi and Lidl can help expand access to sustainable dietary options and support the broader adoption of alternative proteins.</p>
-<p>The study employed an exploratory sequential mixed-methods design, combining six expert interviews with stakeholders from retail, government, and civil society with a nationwide consumer survey (N = 178). Qualitative findings informed survey development and subsequent quantitative analyses, including regression modelling and hypothesis testing in R.</p>
-<p>The findings suggest that affordability, accessibility, product visibility, and food environments may be more important drivers of sustainable dietary change than retailer type alone. While hard discounters possess significant structural potential to influence food-system transitions, the results highlight the importance of broader socio-economic mechanisms shaping consumption behaviours and participation in sustainable diets.</p>
-<p>More broadly, the project reflects my research interest in the social and economic barriers that shape sustainability transitions, particularly how institutions, markets, and public policy can either facilitate or constrain equitable participation in environmental change.</p>
-</section>
-<section id="research-skills-demonstrated" class="level2">
-<h2 class="anchored" data-anchor-id="research-skills-demonstrated">Research Skills Demonstrated</h2>
+<section id="project-overview" class="level3">
+<h3 class="anchored" data-anchor-id="project-overview">Project Overview</h3>
+<p>This project demonstrates a data-cleaning workflow using a small survey dataset containing demographic information, employment status, annual income, coffee consumption, and life satisfaction.</p>
+<p>The raw dataset contains several common data-quality problems:</p>
 <ul>
-<li>Mixed-methods research design</li>
-<li>Semi-structured expert interviewing</li>
-<li>Survey design and implementation</li>
-<li>Thematic analysis (MAXQDA)</li>
-<li>Statistical modelling in R</li>
-<li>Sustainability transitions research</li>
-<li>Consumer behaviour analysis</li>
-<li>Food-system and environmental governance research</li>
+<li>Inconsistent variable names and category labels.</li>
+<li>Missing values represented through different codes.</li>
+<li>Implausible observations.</li>
+<li>Duplicate respondent IDs.</li>
+<li>Mixed measurement scales.</li>
 </ul>
+<p>The objective is to identify these issues, document the transformations, and produce a consistent dataset suitable for exploratory analysis.</p>
+<p><br></p>
 </section>
-<section id="full-thesis" class="level2">
-<h2 class="anchored" data-anchor-id="full-thesis">Full Thesis</h2>
-<iframe src="thesis.pdf" width="100%" height="1000px" style="border:none;">
-</iframe>
+<section id="initial-data-audit" class="level3">
+<h3 class="anchored" data-anchor-id="initial-data-audit">Initial Data Audit</h3>
+<p>Before cleaning, I inspect the dataset and standardise its variable names.</p>
+<p>I begin by assessing missing observations, duplicate respondent IDs, and implausible ages.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>initial_audit <span class="ot">&lt;-</span> <span class="fu">tibble</span>(</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">Metric =</span> <span class="fu">c</span>(</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Observations"</span>,</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Duplicate respondent IDs"</span>,</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Missing income values"</span>,</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Implausible ages (&gt;117)"</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>  ),</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>  <span class="at">Value =</span> <span class="fu">c</span>(</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>    <span class="fu">nrow</span>(survey),</span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>    <span class="fu">sum</span>(<span class="fu">duplicated</span>(survey<span class="sc">$</span>respondent_id)),</span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>    <span class="fu">sum</span>(</span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>      <span class="fu">is.na</span>(survey<span class="sc">$</span>annual_income_usd) <span class="sc">|</span></span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>      survey<span class="sc">$</span>annual_income_usd <span class="sc">%in%</span></span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>        <span class="fu">c</span>(<span class="st">""</span>, <span class="st">"-99"</span>, <span class="st">"not disclosed"</span>)</span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>    ),</span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>    <span class="fu">sum</span>(survey<span class="sc">$</span>age <span class="sc">&gt;</span> <span class="dv">117</span>, <span class="at">na.rm =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a>knitr<span class="sc">::</span><span class="fu">kable</span>(initial_audit)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div id="tbl-initial-audit" class="cell quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-initial-audit-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;1: Initial data-quality assessment
+</figcaption>
+<div aria-describedby="tbl-initial-audit-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div class="cell-output-display">
+<table class="cell caption-top table table-sm table-striped small">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Metric</th>
+<th style="text-align: right;">Value</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Observations</td>
+<td style="text-align: right;">17</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Duplicate respondent IDs</td>
+<td style="text-align: right;">1</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Missing income values</td>
+<td style="text-align: right;">4</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Implausible ages (&gt;117)</td>
+<td style="text-align: right;">1</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</figure>
+</div>
+</div>
+<p>The audit identifies problems that could otherwise distort descriptive statistics or subsequent analyses.</p>
+<p><br></p>
+</section>
+<section id="standardising-income-data" class="level3">
+<h3 class="anchored" data-anchor-id="standardising-income-data">Standardising Income Data</h3>
+<p>Annual income contains values stored as text, including abbreviated numbers such as <code>"56K"</code> and missing-value placeholders such as <code>"-99"</code> and <code>"not disclosed"</code>.</p>
+<p>A direct numeric conversion would not handle these values consistently.</p>
+<p>I therefore standardise the text before parsing income into a numeric variable.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>survey <span class="ot">&lt;-</span> survey <span class="sc">|&gt;</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>    <span class="at">income_clean =</span> annual_income_usd <span class="sc">|&gt;</span></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>      <span class="fu">as.character</span>() <span class="sc">|&gt;</span></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>      <span class="fu">str_trim</span>() <span class="sc">|&gt;</span></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>      <span class="fu">str_replace_all</span>(</span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>        <span class="fu">regex</span>(<span class="st">"k$"</span>, <span class="at">ignore_case =</span> <span class="cn">TRUE</span>),</span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>        <span class="st">"000"</span></span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>      ) <span class="sc">|&gt;</span></span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>      <span class="fu">na_if</span>(<span class="st">""</span>) <span class="sc">|&gt;</span></span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>      <span class="fu">na_if</span>(<span class="st">"-99"</span>) <span class="sc">|&gt;</span></span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a>      <span class="fu">na_if</span>(<span class="st">"not disclosed"</span>) <span class="sc">|&gt;</span></span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a>      readr<span class="sc">::</span><span class="fu">parse_number</span>()</span>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a>  )</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+<p>This transformation converts abbreviated incomes into numeric values while treating documented missing-value codes as <code>NA</code>.</p>
+<p>The original income variable is retained so that the transformation remains transparent.</p>
+<p><br></p>
+</section>
+<section id="harmonising-employment-status" class="level3">
+<h3 class="anchored" data-anchor-id="harmonising-employment-status">Harmonising Employment Status</h3>
+<p>Employment status is recorded using different conventions, including:</p>
+<ul>
+<li><code>"yes"</code> and <code>"no"</code></li>
+<li><code>"1"</code> and <code>"0"</code></li>
+<li><code>"employed"</code> and <code>"unemployed"</code></li>
+</ul>
+<p>I harmonise these values into a logical variable.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>survey <span class="ot">&lt;-</span> survey <span class="sc">|&gt;</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>    <span class="at">employed =</span> <span class="fu">case_when</span>(</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>      <span class="fu">str_to_lower</span>(<span class="fu">str_trim</span>(employment_status)) <span class="sc">%in%</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>        <span class="fu">c</span>(<span class="st">"yes"</span>, <span class="st">"1"</span>, <span class="st">"employed"</span>) <span class="sc">~</span> <span class="cn">TRUE</span>,</span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>      <span class="fu">str_to_lower</span>(<span class="fu">str_trim</span>(employment_status)) <span class="sc">%in%</span></span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>        <span class="fu">c</span>(<span class="st">"no"</span>, <span class="st">"0"</span>, <span class="st">"unemployed"</span>) <span class="sc">~</span> <span class="cn">FALSE</span>,</span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>      <span class="cn">TRUE</span> <span class="sc">~</span> <span class="cn">NA</span></span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a>  )</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+<p>The resulting variable consistently distinguishes employed, unemployed, and missing or unrecognised responses.</p>
+<p><br></p>
+</section>
+<section id="correcting-implausible-ages" class="level3">
+<h3 class="anchored" data-anchor-id="correcting-implausible-ages">Correcting Implausible Ages</h3>
+<p>One respondent reports an age of 150 years.</p>
+<p>Rather than treating this value as a valid observation, I create a cleaned age variable and classify ages above 117 as missing.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>survey <span class="ot">&lt;-</span> survey <span class="sc">|&gt;</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>    <span class="at">age_clean =</span> <span class="fu">if_else</span>(</span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>      age <span class="sc">&gt;</span> <span class="dv">117</span>,</span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>      <span class="cn">NA_real_</span>,</span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>      <span class="fu">as.numeric</span>(age)</span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>  )</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+<p>The original age variable remains available for comparison.</p>
+<p>This approach avoids silently overwriting the raw data.</p>
+<p><br></p>
+</section>
+<section id="reconciling-life-satisfaction-scales" class="level3">
+<h3 class="anchored" data-anchor-id="reconciling-life-satisfaction-scales">Reconciling Life-Satisfaction Scales</h3>
+<p>Life satisfaction is recorded using a mixture of numerical ratings and verbal categories.</p>
+<p>This creates a measurement problem because categories such as <code>"very satisfied"</code> and <code>"somewhat satisfied"</code> do not automatically correspond to specific points on a numerical scale.</p>
+<p>For this exercise, I construct an illustrative harmonised variable using an explicit mapping.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>survey <span class="ot">&lt;-</span> survey <span class="sc">|&gt;</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>    <span class="at">satisfaction_original =</span> life_satisfaction,</span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">satisfaction_text =</span> <span class="fu">str_to_lower</span>(</span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>      <span class="fu">str_trim</span>(<span class="fu">as.character</span>(life_satisfaction))</span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>    ),</span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a>    <span class="at">satisfaction_clean =</span> <span class="fu">case_when</span>(</span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a>      satisfaction_text <span class="sc">%in%</span></span>
+<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a>        <span class="fu">c</span>(<span class="st">"very satisfied"</span>, <span class="st">"very happy"</span>) <span class="sc">~</span> <span class="dv">10</span>,</span>
+<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a>      satisfaction_text <span class="sc">%in%</span></span>
+<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a>        <span class="fu">c</span>(<span class="st">"somewhat satisfied"</span>, <span class="st">"somewhat happy"</span>) <span class="sc">~</span> <span class="dv">8</span>,</span>
+<span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-16"><a href="#cb5-16" aria-hidden="true" tabindex="-1"></a>      satisfaction_text <span class="sc">%in%</span></span>
+<span id="cb5-17"><a href="#cb5-17" aria-hidden="true" tabindex="-1"></a>        <span class="fu">c</span>(<span class="st">"rather satisfied"</span>, <span class="st">"rather happy"</span>) <span class="sc">~</span> <span class="dv">6</span>,</span>
+<span id="cb5-18"><a href="#cb5-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-19"><a href="#cb5-19" aria-hidden="true" tabindex="-1"></a>      satisfaction_text <span class="sc">%in%</span></span>
+<span id="cb5-20"><a href="#cb5-20" aria-hidden="true" tabindex="-1"></a>        <span class="fu">c</span>(<span class="st">"rather unsatisfied"</span>, <span class="st">"rather unhappy"</span>) <span class="sc">~</span> <span class="dv">5</span>,</span>
+<span id="cb5-21"><a href="#cb5-21" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-22"><a href="#cb5-22" aria-hidden="true" tabindex="-1"></a>      satisfaction_text <span class="sc">%in%</span></span>
+<span id="cb5-23"><a href="#cb5-23" aria-hidden="true" tabindex="-1"></a>        <span class="fu">c</span>(<span class="st">"somewhat unsatisfied"</span>, <span class="st">"somewhat unhappy"</span>) <span class="sc">~</span> <span class="dv">3</span>,</span>
+<span id="cb5-24"><a href="#cb5-24" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-25"><a href="#cb5-25" aria-hidden="true" tabindex="-1"></a>      satisfaction_text <span class="sc">%in%</span></span>
+<span id="cb5-26"><a href="#cb5-26" aria-hidden="true" tabindex="-1"></a>        <span class="fu">c</span>(<span class="st">"not satisfied"</span>, <span class="st">"not happy"</span>) <span class="sc">~</span> <span class="dv">1</span>,</span>
+<span id="cb5-27"><a href="#cb5-27" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-28"><a href="#cb5-28" aria-hidden="true" tabindex="-1"></a>      satisfaction_text <span class="sc">%in%</span></span>
+<span id="cb5-29"><a href="#cb5-29" aria-hidden="true" tabindex="-1"></a>        <span class="fu">c</span>(<span class="st">"999"</span>, <span class="st">"-99"</span>, <span class="st">""</span>, <span class="st">"prefer not to say"</span>) <span class="sc">~</span> <span class="cn">NA_real_</span>,</span>
+<span id="cb5-30"><a href="#cb5-30" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-31"><a href="#cb5-31" aria-hidden="true" tabindex="-1"></a>      <span class="cn">TRUE</span> <span class="sc">~</span> <span class="fu">suppressWarnings</span>(</span>
+<span id="cb5-32"><a href="#cb5-32" aria-hidden="true" tabindex="-1"></a>        <span class="fu">as.numeric</span>(satisfaction_text)</span>
+<span id="cb5-33"><a href="#cb5-33" aria-hidden="true" tabindex="-1"></a>      )</span>
+<span id="cb5-34"><a href="#cb5-34" aria-hidden="true" tabindex="-1"></a>    ),</span>
+<span id="cb5-35"><a href="#cb5-35" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-36"><a href="#cb5-36" aria-hidden="true" tabindex="-1"></a>    <span class="at">satisfaction_clean =</span> <span class="fu">if_else</span>(</span>
+<span id="cb5-37"><a href="#cb5-37" aria-hidden="true" tabindex="-1"></a>      satisfaction_clean <span class="sc">&gt;=</span> <span class="dv">1</span> <span class="sc">&amp;</span></span>
+<span id="cb5-38"><a href="#cb5-38" aria-hidden="true" tabindex="-1"></a>        satisfaction_clean <span class="sc">&lt;=</span> <span class="dv">10</span>,</span>
+<span id="cb5-39"><a href="#cb5-39" aria-hidden="true" tabindex="-1"></a>      satisfaction_clean,</span>
+<span id="cb5-40"><a href="#cb5-40" aria-hidden="true" tabindex="-1"></a>      <span class="cn">NA_real_</span></span>
+<span id="cb5-41"><a href="#cb5-41" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb5-42"><a href="#cb5-42" aria-hidden="true" tabindex="-1"></a>  )</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+<p><strong>Important methodological limitation:</strong> This mapping is illustrative rather than a validated equivalence between ordinal categories and a numerical 1–10 scale.</p>
+<p>The original responses are therefore preserved, allowing the harmonisation to be revised or excluded from analyses if the assumptions are considered inappropriate.</p>
+<p><br></p>
+</section>
+<section id="removing-duplicate-respondents" class="level3">
+<h3 class="anchored" data-anchor-id="removing-duplicate-respondents">Removing Duplicate Respondents</h3>
+<p>Duplicate respondent IDs can lead to observations being counted more than once.</p>
+<p>I identify duplicates and retain the first occurrence of each respondent ID.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>survey_clean <span class="ot">&lt;-</span> survey <span class="sc">|&gt;</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">distinct</span>(</span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>    respondent_id,</span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">.keep_all =</span> <span class="cn">TRUE</span></span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>  )</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+<p>This assumes that repeated IDs represent duplicate records rather than legitimate repeated measurements.</p>
+<p>In a real survey, this assumption should be checked against the data-collection procedure before removing observations.</p>
+<p><br></p>
+</section>
+<section id="final-data-quality-assessment" class="level3">
+<h3 class="anchored" data-anchor-id="final-data-quality-assessment">Final Data-Quality Assessment</h3>
+<p>I compare key quality indicators before and after cleaning.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>quality_comparison <span class="ot">&lt;-</span> <span class="fu">tibble</span>(</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">Metric =</span> <span class="fu">c</span>(</span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Observations"</span>,</span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Duplicate respondent IDs"</span>,</span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Missing income values"</span>,</span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Implausible ages (&gt;117)"</span></span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a>  ),</span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a>  <span class="at">Before =</span> <span class="fu">c</span>(</span>
+<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a>    <span class="fu">nrow</span>(survey),</span>
+<span id="cb7-11"><a href="#cb7-11" aria-hidden="true" tabindex="-1"></a>    <span class="fu">sum</span>(<span class="fu">duplicated</span>(survey<span class="sc">$</span>respondent_id)),</span>
+<span id="cb7-12"><a href="#cb7-12" aria-hidden="true" tabindex="-1"></a>    <span class="fu">sum</span>(</span>
+<span id="cb7-13"><a href="#cb7-13" aria-hidden="true" tabindex="-1"></a>      <span class="fu">is.na</span>(survey<span class="sc">$</span>annual_income_usd) <span class="sc">|</span></span>
+<span id="cb7-14"><a href="#cb7-14" aria-hidden="true" tabindex="-1"></a>      survey<span class="sc">$</span>annual_income_usd <span class="sc">%in%</span></span>
+<span id="cb7-15"><a href="#cb7-15" aria-hidden="true" tabindex="-1"></a>        <span class="fu">c</span>(<span class="st">""</span>, <span class="st">"-99"</span>, <span class="st">"not disclosed"</span>)</span>
+<span id="cb7-16"><a href="#cb7-16" aria-hidden="true" tabindex="-1"></a>    ),</span>
+<span id="cb7-17"><a href="#cb7-17" aria-hidden="true" tabindex="-1"></a>    <span class="fu">sum</span>(survey<span class="sc">$</span>age <span class="sc">&gt;</span> <span class="dv">117</span>, <span class="at">na.rm =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb7-18"><a href="#cb7-18" aria-hidden="true" tabindex="-1"></a>  ),</span>
+<span id="cb7-19"><a href="#cb7-19" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-20"><a href="#cb7-20" aria-hidden="true" tabindex="-1"></a>  <span class="at">After =</span> <span class="fu">c</span>(</span>
+<span id="cb7-21"><a href="#cb7-21" aria-hidden="true" tabindex="-1"></a>    <span class="fu">nrow</span>(survey_clean),</span>
+<span id="cb7-22"><a href="#cb7-22" aria-hidden="true" tabindex="-1"></a>    <span class="fu">sum</span>(<span class="fu">duplicated</span>(survey_clean<span class="sc">$</span>respondent_id)),</span>
+<span id="cb7-23"><a href="#cb7-23" aria-hidden="true" tabindex="-1"></a>    <span class="fu">sum</span>(<span class="fu">is.na</span>(survey_clean<span class="sc">$</span>income_clean)),</span>
+<span id="cb7-24"><a href="#cb7-24" aria-hidden="true" tabindex="-1"></a>    <span class="fu">sum</span>(</span>
+<span id="cb7-25"><a href="#cb7-25" aria-hidden="true" tabindex="-1"></a>      survey_clean<span class="sc">$</span>age_clean <span class="sc">&gt;</span> <span class="dv">117</span>,</span>
+<span id="cb7-26"><a href="#cb7-26" aria-hidden="true" tabindex="-1"></a>      <span class="at">na.rm =</span> <span class="cn">TRUE</span></span>
+<span id="cb7-27"><a href="#cb7-27" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb7-28"><a href="#cb7-28" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb7-29"><a href="#cb7-29" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb7-30"><a href="#cb7-30" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-31"><a href="#cb7-31" aria-hidden="true" tabindex="-1"></a>knitr<span class="sc">::</span><span class="fu">kable</span>(quality_comparison)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div id="tbl-quality-comparison" class="cell quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-quality-comparison-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;2: Data-quality indicators before and after cleaning
+</figcaption>
+<div aria-describedby="tbl-quality-comparison-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div class="cell-output-display">
+<table class="cell caption-top table table-sm table-striped small">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Metric</th>
+<th style="text-align: right;">Before</th>
+<th style="text-align: right;">After</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Observations</td>
+<td style="text-align: right;">17</td>
+<td style="text-align: right;">16</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Duplicate respondent IDs</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Missing income values</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">3</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Implausible ages (&gt;117)</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">0</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</figure>
+</div>
+</div>
+<p>The comparison documents the effects of the cleaning process, including duplicate removal and the treatment of invalid or missing values.</p>
+<p><br></p>
+</section>
+<section id="exploratory-analysis" class="level3">
+<h3 class="anchored" data-anchor-id="exploratory-analysis">Exploratory Analysis</h3>
+<p>To demonstrate how the cleaned dataset can support subsequent analysis, I examine the relationship between income and life satisfaction.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(</span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>  survey_clean,</span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">aes</span>(</span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">x =</span> income_clean,</span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">y =</span> satisfaction_clean</span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a>) <span class="sc">+</span></span>
+<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(</span>
+<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a>    <span class="at">colour =</span> <span class="st">"steelblue"</span>,</span>
+<span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a>    <span class="at">size =</span> <span class="dv">2</span></span>
+<span id="cb8-11"><a href="#cb8-11" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">+</span></span>
+<span id="cb8-12"><a href="#cb8-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(</span>
+<span id="cb8-13"><a href="#cb8-13" aria-hidden="true" tabindex="-1"></a>    <span class="at">x =</span> <span class="st">"Annual income (USD)"</span>,</span>
+<span id="cb8-14"><a href="#cb8-14" aria-hidden="true" tabindex="-1"></a>    <span class="at">y =</span> <span class="st">"Life satisfaction (harmonised scale)"</span></span>
+<span id="cb8-15"><a href="#cb8-15" aria-hidden="true" tabindex="-1"></a>  )</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display">
+<div id="fig-income-satisfaction" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-income-satisfaction-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="index_files/figure-html/fig-income-satisfaction-1.png" class="img-fluid figure-img" width="672">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-income-satisfaction-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;1: Relationship between annual income and harmonised life satisfaction
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>The scatterplot provides an initial illustration of how the cleaned variables can be analysed together.</p>
+<p>However, the dataset contains only a small number of respondents, and the satisfaction measure relies on an illustrative mapping between verbal and numerical responses.</p>
+<p>Any observed association should therefore be interpreted cautiously rather than treated as reliable evidence of a population-level relationship.</p>
+<p><br></p>
+</section>
+<section id="conclusion" class="level3">
+<h3 class="anchored" data-anchor-id="conclusion">Conclusion</h3>
+<p>This project demonstrates a systematic approach to preparing survey data for analysis.</p>
+<p>The workflow addresses inconsistent categories, missing-value codes, implausible observations, duplicate records, and incompatible measurement scales.</p>
+<p>Beyond the technical transformations, the project highlights the importance of documenting cleaning decisions and preserving original information when transformations involve assumptions.</p>
+<p><strong>Skills demonstrated:</strong> Data auditing · Variable standardisation · Missing-value handling · Data-type conversion · Duplicate detection · Measurement harmonisation · Data-quality assessment</p>
 
 
 </section>
@@ -284,7 +672,7 @@ ul.task-list li input[type="checkbox"] {
     }
       var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
       var mailtoRegex = new RegExp(/^mailto:/);
-        var filterRegex = new RegExp('/' + window.location.host + '/');
+        var filterRegex = new RegExp("https:\/\/chris-geist\.github\.io\/");
       var isInternal = (href) => {
           return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
       }
@@ -621,7 +1009,7 @@ ul.task-list li input[type="checkbox"] {
       &nbsp;
     </div>
     <div class="nav-footer-right">
-<p>This page is built with <a href="https://quarto.org/">Quarto</a>.</p>
+<p>This page is built with Quarto.</p>
 </div>
   </div>
 </footer>

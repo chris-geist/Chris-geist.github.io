@@ -1,0 +1,10 @@
+---
+title: "corrr"
+author: "Christian Geist"
+categories: [statistics, correlation analysis]
+description: "Correlation analysis and exploration"
+---
+
+### Correlation Analysis
+
+The `corrr` package provides tools for calculating, organising, and visualising correlations between variables. It supports exploratory analysis of relationships within datasets and helps identify patterns that may be relevant for subsequent statistical modelling.

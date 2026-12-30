@@ -1,0 +1,10 @@
+---
+title: "knitr"
+author: "Christian Geist"
+categories: [reproducible research, reporting]
+description: "Reproducible reporting and dynamic documents"
+---
+
+### Reproducible Reporting
+
+The `knitr` package supports reproducible research by integrating R code, analytical outputs, and explanatory text into dynamic documents. It enables the automatic generation of tables, figures, and results within R Markdown and Quarto workflows.

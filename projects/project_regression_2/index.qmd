@@ -1,0 +1,290 @@
+---
+title: "Multiple Linear Regression, Model Specification, and Diagnostics"
+author: "Christian Geist"
+categories: [R, statistics, regression, causal inference]
+description: "Applying multiple linear regression, theory-driven model specification, and diagnostic techniques to examine associations between education and violent offending."
+image: "image.jpg"
+format:
+  html:
+    toc: true
+    code-fold: true
+    theme: cosmo
+execute:
+  warning: false
+  message: false
+---
+
+### Project Overview
+
+Developed as part of the *Statistics and Data Science II* course at Linköping University, this project examines the relationship between educational attainment and violent offending using simulated cohort data.
+
+The analysis demonstrates how multiple linear regression can be used to account for additional predictors, evaluate model specifications, and assess statistical assumptions. Particular attention is given to distinguishing between confounders, mediators, and colliders when selecting control variables.
+
+The objective is not to establish causality, but to understand how the estimated association between education and violent offending changes across different model specifications.
+
+<br>
+
+### Data Preparation
+
+The simulated dataset contains observations for 500 individuals, including information on educational attainment, violent crime scores, family background, childhood experiences, mental health, and subsequent behaviours.
+
+I begin by standardising variable names and inspecting missing observations. Cases with incomplete information are excluded to ensure that all regression models are estimated on the same sample.
+
+```{r}
+#| label: setup
+#| include: false
+
+library(tidyverse)
+library(janitor)
+library(skimr)
+library(corrr)
+library(modelsummary)
+library(knitr)
+
+theme_set(theme_minimal(base_size = 11))
+
+crime <- read.csv("simulated_crime_data.csv") |>
+  clean_names() |>
+  na.omit() |>
+  mutate(
+    abuse = factor(childhood_abuse)
+  )
+```
+
+The resulting analytical sample contains **476 complete observations**. Using a consistent sample across models makes changes in coefficients and model fit easier to attribute to differences in specification rather than changes in sample composition.
+
+<br>
+
+### From Simple to Multiple Regression
+
+I first estimate a simple OLS regression predicting violent crime scores from years in education.
+
+I then introduce parents' income as an additional predictor to examine how accounting for socioeconomic background changes the estimated association.
+
+```{r}
+#| label: tbl-initial-models
+#| tbl-cap: "Simple and multiple linear regression predicting violent crime scores"
+
+m1 <- lm(
+  violent_crime_score ~ education_years,
+  data = crime
+)
+
+m2 <- lm(
+  violent_crime_score ~ education_years + parents_income,
+  data = crime
+)
+
+modelsummary(
+  list(
+    "Model 1" = m1,
+    "Model 2" = m2
+  ),
+  statistic = "std.error",
+  gof_map = c("nobs", "r.squared"),
+  output = "markdown"
+)
+```
+
+In Model 1, an additional year of education is associated with an average decrease of approximately **4.81 points** in violent crime score.
+
+After introducing parents' income, the estimated coefficient decreases in magnitude to approximately **-2.32**.
+
+This change suggests that part of the initial association between education and violent offending overlaps with socioeconomic background. It illustrates how omitting relevant variables can affect regression estimates.
+
+<br>
+
+### Theory-Driven Model Specification
+
+Before estimating the regression models, I developed an initial causal map to identify factors that might influence both educational attainment and violent offending.
+
+```{r}
+#| label: fig-initial-causal-map
+#| fig-cap: "Initial causal map developed before examining the data. Source: own illustration."
+#| out-width: "85%"
+
+knitr::include_graphics("Lab_2_Causal_Map.png")
+```
+
+The diagram reflects my initial assumptions about how family background, socioeconomic conditions, and childhood experiences may shape educational opportunities and subsequent offending.
+
+In particular, it highlights the possibility that the observed relationship between education and violent crime may partly reflect shared underlying causes rather than a direct effect of education alone.
+
+Rather than including every available variable, I use an assumed causal ordering to distinguish between different roles that predictors may play.
+
+- **Confounders:** Variables potentially influencing both educational attainment and violent offending, including parents' income, childhood abuse, and teenage mental health.
+- **Mediators:** Variables potentially transmitting part of education's effect, such as subsequent substance use.
+- **Colliders:** Variables influenced by multiple other variables, such as imprisonment, which may introduce bias when conditioned upon.
+
+These distinctions are important because adding more predictors does not necessarily produce a more meaningful model.
+
+<br>
+
+### Refining the Model Specification
+
+The subsequent analysis was guided by a more detailed causal diagram provided during the course.
+
+```{r}
+#| label: fig-course-causal-map
+#| fig-cap: "Assumed causal relationships between education, violent offending, and additional predictors. Source: Jesper Lindmarker, Statistics and Data Science II."
+#| out-width: "85%"
+
+knitr::include_graphics("Lab_3_Causal_Map.png")
+```
+
+This diagram informed the sequential regression specifications by distinguishing between variables that precede education, potential mediating mechanisms, and variables that may introduce collider bias.
+
+For example, childhood abuse and teenage mental health were treated as plausible confounders, while substance use was considered a potential mediator. Imprisonment was excluded from the preferred model because conditioning on a common effect of violent offending and other predictors could introduce bias.
+
+<br>
+
+### Sequential Regression Models
+
+To examine how model specification affects the results, I estimate six OLS models with progressively expanded sets of predictors.
+
+```{r}
+#| label: tbl-sequential-models
+#| tbl-cap: "Sequential OLS regression models predicting violent crime scores"
+
+models <- list(
+  "M1" = lm(
+    violent_crime_score ~ education_years,
+    data = crime
+  ),
+
+  "M2" = lm(
+    violent_crime_score ~ education_years + parents_income,
+    data = crime
+  ),
+
+  "M3" = lm(
+    violent_crime_score ~ education_years + parents_income +
+      abuse + teenage_mental_health,
+    data = crime
+  ),
+
+  "M4" = lm(
+    violent_crime_score ~ education_years + parents_income +
+      abuse + teenage_mental_health + substance_use,
+    data = crime
+  ),
+
+  "M5" = lm(
+    violent_crime_score ~ education_years + parents_income +
+      abuse + teenage_mental_health + substance_use +
+      econ_crime_ever,
+    data = crime
+  ),
+
+  "M6" = lm(
+    violent_crime_score ~ education_years + parents_income +
+      abuse + teenage_mental_health + substance_use +
+      econ_crime_ever + imprisonment,
+    data = crime
+  )
+)
+
+modelsummary(
+  models,
+  coef_map = c(
+    "education_years" = "Education Years",
+    "parents_income" = "Parents' Income",
+    "abuse1" = "Childhood Abuse = 1",
+    "abuse2" = "Childhood Abuse = 2",
+    "abuse3" = "Childhood Abuse = 3",
+    "abuse4" = "Childhood Abuse = 4",
+    "abuse5" = "Childhood Abuse = 5",
+    "teenage_mental_health" = "Teenage Mental Health",
+    "substance_use" = "Substance Use",
+    "econ_crime_ever" = "Previous Economic Crime",
+    "imprisonment" = "Imprisonment",
+    "(Intercept)" = "Intercept"
+  ),
+  statistic = "std.error",
+  gof_map = c("nobs", "r.squared", "adj.r.squared"),
+  output = "markdown"
+)
+```
+
+Several patterns emerge from the sequential comparison:
+
+- **Confounder adjustment:** Adding parents' income, childhood abuse, and teenage mental health reduces the magnitude of education's coefficient.
+- **Potential mediation:** Introducing substance use further changes the estimated association, consistent with the possibility that some of education's relationship with violent offending operates through later behaviours.
+- **Collider bias:** Including imprisonment substantially increases model fit but may introduce bias because imprisonment is assumed to be influenced by violent offending and other predictors.
+
+Although Model 6 achieves a higher R-squared, this does not make it the most appropriate specification for the research question.
+
+**Model 3 is preferred** because it adjusts for the hypothesised confounders while avoiding conditioning on variables that occur later in the assumed causal structure.
+
+<br>
+
+### Interpreting the Preferred Model
+
+In Model 3, education remains negatively associated with violent crime scores after accounting for parents' income, childhood abuse, and teenage mental health.
+
+The estimated coefficient is approximately **-1.65**, indicating that one additional year of education is associated with an average decrease of 1.65 points in violent crime score, holding the included covariates constant.
+
+A four-year difference in education therefore corresponds to an estimated difference of approximately **6.6 points** on the 0–100 outcome scale.
+
+This illustrates the importance of distinguishing statistical significance from substantive relevance.
+
+<br>
+
+### Categorical Predictors
+
+Childhood abuse is included as a categorical predictor rather than assuming that each additional level has the same association with violent offending.
+
+This allows the regression model to estimate separate differences between abuse categories and the reference group.
+
+```{r}
+#| label: tbl-abuse-effects
+#| tbl-cap: "Estimated associations between childhood abuse categories and violent crime scores"
+
+m3 <- models[["M3"]]
+
+modelsummary(
+  list("Model 3" = m3),
+  coef_omit = "Intercept|education_years|parents_income|teenage_mental_health",
+  statistic = "std.error",
+  output = "markdown"
+)
+```
+
+Compared with individuals reporting no childhood abuse, those in higher abuse categories generally have higher predicted violent crime scores.
+
+Treating abuse as categorical allows these associations to vary across levels instead of imposing a constant linear increase.
+
+<br>
+
+### Model Diagnostics
+
+Before interpreting regression results, it is important to examine whether the fitted model displays patterns that may violate key OLS assumptions.
+
+I inspect residuals against fitted values to assess potential nonlinearity and heteroskedasticity.
+
+```{r}
+#| label: fig-residuals
+#| fig-cap: "Residuals versus fitted values for the preferred regression model"
+
+plot(
+  m3,
+  which = 1,
+  sub.caption = ""
+)
+```
+
+The residuals appear relatively evenly distributed around zero, without an obvious systematic pattern.
+
+This provides some support for the linear specification, although a residual plot alone cannot establish that all regression assumptions are satisfied.
+
+<br>
+
+### Conclusion
+
+This project demonstrates that **regression model specification requires substantive reasoning, not simply adding predictors to maximise explanatory power**.
+
+The analysis illustrates how controlling for plausible confounders can substantially change estimated associations, while including mediators or colliders may complicate interpretation or introduce bias.
+
+The preferred model identifies a negative association between education and violent offending, but the simulated observational data do not establish a causal effect.
+
+**Skills demonstrated:** Multiple linear regression · Model comparison · Confounding · Mediation · Collider bias · Categorical predictors · Regression diagnostics · Statistical interpretation

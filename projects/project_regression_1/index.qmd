@@ -1,0 +1,264 @@
+---
+title: "Exploratory Data Analysis, Correlation, and Simple Linear Regression"
+author: "Christian Geist"
+categories: [R, statistics, regression, data analysis]
+description: "Exploring relationships between student characteristics and exam performance using correlation analysis and simple linear regression in R."
+image: "image.jpg"
+format:
+  html:
+    toc: true
+    code-fold: true
+    theme: cosmo
+execute:
+  warning: false
+  message: false
+---
+
+### Project Overview
+
+This project was developed as part of the *Statistics and Data Science II* course at Linköping University. Using a simulated dataset of student exam performance, it demonstrates how exploratory data analysis and correlation analysis can inform the specification and interpretation of a simple linear regression model.
+
+The analysis focuses on the relationship between hours spent studying and exam performance, progressing from descriptive statistics to bivariate associations and regression modelling.
+
+<br>
+
+### Data Preparation and Exploration
+
+The dataset contains information on students' exam scores, study behaviour, and academic characteristics.
+
+Before investigating relationships between variables, I inspect the dataset's structure, standardise variable names, and check for missing observations.
+
+```{r}
+#| label: setup
+#| include: false
+
+library(tidyverse)
+library(janitor)
+library(skimr)
+library(corrr)
+library(modelsummary)
+library(knitr)
+
+theme_set(theme_minimal(base_size = 11))
+
+exam <- read.csv("simulated_exam_data.csv") |>
+  clean_names()
+```
+
+```{r}
+#| label: missing-values
+#| tbl-cap: "Missing observations by variable"
+
+exam |>
+  summarise(across(everything(), ~ sum(is.na(.x)))) |>
+  pivot_longer(
+    everything(),
+    names_to = "Variable",
+    values_to = "Missing"
+  ) |>
+  knitr::kable()
+```
+
+Checking missing values is important because incomplete observations may affect descriptive statistics, correlations, and regression estimates.
+
+<br>
+
+### Descriptive Statistics
+
+I first examine the distributions of the numerical variables to understand their central tendencies and variation.
+
+```{r}
+#| label: tbl-descriptive
+#| tbl-cap: "Descriptive statistics for numerical variables"
+
+exam |>
+  select(where(is.numeric)) |>
+  pivot_longer(
+    everything(),
+    names_to = "Variable",
+    values_to = "value"
+  ) |>
+  group_by(Variable) |>
+  summarise(
+    N = sum(!is.na(value)),
+    Mean = mean(value, na.rm = TRUE),
+    SD = sd(value, na.rm = TRUE),
+    Min = min(value, na.rm = TRUE),
+    Max = max(value, na.rm = TRUE),
+    .groups = "drop"
+  ) |>
+  knitr::kable(digits = 1)
+```
+
+The descriptive statistics provide an initial overview of the dataset and help identify differences in measurement scales and variation between variables.
+
+To examine the outcome variable more closely, I visualise the distribution of exam scores.
+
+```{r}
+#| label: fig-exam-distribution
+#| fig-cap: "Distribution of student exam scores"
+
+exam |>
+  ggplot(aes(x = exam_score)) +
+  geom_histogram(
+    binwidth = 5,
+    colour = "white",
+    fill = "steelblue"
+  ) +
+  labs(
+    x = "Exam score",
+    y = "Number of students"
+  )
+```
+
+The histogram provides a visual assessment of the outcome distribution, including its spread, shape, and potential outliers.
+
+<br>
+
+### Correlation Analysis
+
+Next, I examine the relationships between numerical variables using Pearson correlation coefficients.
+
+Correlation analysis provides an initial indication of the direction and strength of linear associations before estimating a regression model.
+
+```{r}
+#| label: tbl-correlations
+#| tbl-cap: "Pearson correlation matrix"
+
+exam |>
+  select(where(is.numeric)) |>
+  cor(use = "pairwise.complete.obs") |>
+  round(2) |>
+  knitr::kable()
+```
+
+To make the correlation structure easier to interpret, I also visualise the coefficients in a heatmap.
+
+```{r}
+#| label: fig-correlation-heatmap
+#| fig-cap: "Correlation heatmap of numerical variables"
+
+vars <- exam |>
+  select(where(is.numeric)) |>
+  names()
+
+exam |>
+  select(all_of(vars)) |>
+  correlate(quiet = TRUE) |>
+  shave() |>
+  stretch(na.rm = TRUE) |>
+  mutate(
+    x = factor(x, levels = vars),
+    y = factor(y, levels = rev(vars))
+  ) |>
+  ggplot(aes(x, y, fill = r)) +
+  geom_tile(colour = "white") +
+  geom_text(
+    aes(label = sprintf("%.2f", r)),
+    size = 3
+  ) +
+  scale_fill_gradient2(
+    low = "#b2182b",
+    mid = "white",
+    high = "#2166ac",
+    limits = c(-1, 1),
+    name = "Pearson's r"
+  ) +
+  labs(
+    x = NULL,
+    y = NULL
+  ) +
+  theme(
+    axis.text.x = element_text(
+      angle = 30,
+      hjust = 1
+    ),
+    panel.grid = element_blank()
+  )
+```
+
+The heatmap highlights positive and negative linear relationships between variables. However, correlation alone cannot establish causality or account for potential confounding factors.
+
+<br>
+
+### Simple Linear Regression
+
+To examine the relationship between study time and exam performance more directly, I estimate a simple ordinary least squares (OLS) regression model.
+
+The model is specified as:
+
+$$
+\text{Exam Score}_i =
+\beta_0 +
+\beta_1 \text{Hours Studied}_i +
+\varepsilon_i
+$$
+
+Here, $\beta_1$ represents the expected difference in exam score associated with one additional hour of studying.
+
+```{r}
+#| label: tbl-regression
+#| tbl-cap: "OLS regression predicting exam scores"
+
+fit <- lm(
+  exam_score ~ hours_studied,
+  data = exam
+)
+
+modelsummary(
+  list("Exam Score" = fit),
+  statistic = "std.error",
+  gof_map = c("nobs", "r.squared"),
+  output = "kableExtra"
+)
+```
+
+The regression coefficient estimates the linear association between study time and exam performance. The model's R-squared indicates the proportion of variation in exam scores explained by study hours alone.
+
+Because this is an observational association within a simulated dataset, the coefficient should not be interpreted as a causal effect.
+
+<br>
+
+### Visualising the Relationship
+
+Finally, I visualise the relationship between study hours and exam scores.
+
+```{r}
+#| label: fig-study-hours
+#| fig-cap: "Relationship between study hours and exam performance"
+
+exam |>
+  ggplot(
+    aes(
+      x = hours_studied,
+      y = exam_score
+    )
+  ) +
+  geom_point(
+    alpha = 0.4,
+    colour = "steelblue"
+  ) +
+  geom_smooth(
+    method = "lm",
+    se = TRUE,
+    colour = "darkblue"
+  ) +
+  labs(
+    x = "Hours studied",
+    y = "Exam score"
+  )
+```
+
+The scatterplot illustrates the observed relationship between the two variables, while the fitted regression line summarises the estimated linear trend.
+
+Comparing the visual pattern with the regression results helps assess whether a linear specification is a reasonable starting point.
+
+<br>
+
+### Conclusion
+
+This project demonstrates a basic statistical workflow, progressing from data inspection and descriptive analysis to correlation and simple linear regression.
+
+The main methodological takeaway is the distinction between describing relationships and modelling them. While correlations provide an initial overview of associations, regression offers a framework for estimating and interpreting the relationship between an explanatory variable and an outcome.
+
+**Skills demonstrated:** Exploratory data analysis · Descriptive statistics · Pearson correlation · Data visualisation · OLS regression · Statistical interpretation

@@ -1,0 +1,368 @@
+---
+title: "Data Cleaning and Preparation of a Survey Dataset in R"
+author: "Christian Geist"
+categories: [code, analysis]
+image: "image.jpg"
+format:
+  html:
+    toc: true
+    code-fold: true
+    theme: cosmo
+---
+
+# Project Overview
+
+This project demonstrates a complete workflow for cleaning and preparing a survey dataset in R.
+
+The dataset contains responses from 17 participants and includes demographic information, employment status, annual income, coffee consumption, and self-reported life satisfaction. Several common data quality issues are present, including inconsistent category labels, missing values encoded in multiple ways, implausible values, duplicate records, and mixed measurement scales.
+
+The objective is to transform the raw data into a tidy dataset suitable for descriptive statistics and further analysis.
+
+# Packages
+
+```{r}
+library(tidyverse)
+library(janitor)
+library(skimr)
+```
+
+# Loading the Data
+
+```{r}
+survey <- read.csv("survey.csv")
+```
+
+# Initial Data Audit
+
+## Dataset Structure
+
+```{r}
+glimpse(survey)
+```
+
+The dataset contains information on respondents' age, gender, employment status, annual income, coffee consumption, and life satisfaction.
+
+Several potential issues become apparent during the initial inspection:
+
+- inconsistent variable names
+- inconsistent category labels
+- duplicate respondent IDs
+- implausible values
+- multiple encodings of missing values
+- mixed measurement scales
+
+# Cleaning Variable Names
+
+Variable names are standardized using `janitor::clean_names()`.
+
+```{r}
+survey <- janitor::clean_names(survey)
+
+names(survey)
+```
+
+Benefits:
+
+- lower-case variable names
+- snake_case naming convention
+- improved readability
+- easier programming
+
+# Cleaning Income Data
+
+## Inspecting the Original Values
+
+```{r}
+unique(survey$annual_income_usd)
+```
+
+Income values contain several problems:
+
+- values such as `"56K"`
+- placeholder values such as `"-99"`
+- text responses such as `"not disclosed"`
+
+## Demonstrating the Problem
+
+```{r}
+readr::parse_number(survey$annual_income_usd)
+```
+
+Notice that:
+
+- `"56K"` becomes `56`
+- `"not disclosed"` becomes `NA`
+- `"-99"` remains `-99`
+
+## Creating a Clean Income Variable
+
+```{r}
+survey$annual_income_usd <-
+  stringr::str_replace(
+    survey$annual_income_usd,
+    "K",
+    "000"
+  )
+
+survey$income_clean <-
+  readr::parse_number(
+    survey$annual_income_usd,
+    na = c("not disclosed", "-99")
+  )
+
+survey$income_clean <-
+  as.integer(survey$income_clean)
+```
+
+## Result
+
+```{r}
+survey$income_clean
+```
+
+A consistent numeric income variable is now available for analysis.
+
+# Standardizing Employment Status
+
+## Inspecting Employment Status
+
+```{r}
+unique(survey$employment_status)
+```
+
+Employment status uses multiple formats:
+
+- yes/no
+- 1/0
+- employed/unemployed
+
+## Creating a Logical Variable
+
+```{r}
+survey$employed <- dplyr::case_when(
+  tolower(survey$employment_status) %in%
+    c("yes", "1", "employed") ~ TRUE,
+
+  tolower(survey$employment_status) %in%
+    c("no", "0", "unemployed") ~ FALSE,
+
+  TRUE ~ NA
+)
+```
+
+## Result
+
+```{r}
+table(survey$employed, useNA = "ifany")
+```
+
+All employment responses are now represented using a single logical variable.
+
+# Handling Missing Values
+
+## Identifying Missing-Value Encodings
+
+The dataset encodes missing information in several ways:
+
+- `"not disclosed"`
+- `"prefer not to say"`
+- empty strings
+- `999`
+- `-99`
+
+## Recoding Missing Values
+
+```{r}
+survey[survey == "not disclosed"] <- NA
+survey[survey == "prefer not to say"] <- NA
+survey[survey == ""] <- NA
+survey[survey == 999] <- NA
+```
+
+## Why This Matters
+
+Values such as `-99` and `999` may be interpreted as real observations during calculations. Converting them to `NA` ensures that missing responses are handled correctly by statistical functions.
+
+# Correcting Implausible Ages
+
+## Inspecting Age
+
+```{r}
+summary(survey$age)
+```
+
+One respondent reports an age of 150 years.
+
+## Recoding Implausible Values
+
+```{r}
+survey$age[survey$age > 117] <- NA
+```
+
+Values above a plausible human lifespan are treated as missing.
+
+# Reconciling Life Satisfaction Scales
+
+## Inspecting Life Satisfaction
+
+```{r}
+unique(survey$life_satisfaction)
+```
+
+Life satisfaction was recorded using both:
+
+- a numeric 1-10 scale
+- categorical labels
+
+Examples:
+
+- very satisfied
+- somewhat satisfied
+- not satisfied
+
+## Mapping Categories
+
+```{r}
+survey$life_satisfaction[
+  tolower(survey$life_satisfaction) %in%
+    c("very satisfied", "very happy")
+] <- 10
+
+survey$life_satisfaction[
+  tolower(survey$life_satisfaction) %in%
+    c("somewhat satisfied", "somewhat happy")
+] <- 8
+
+survey$life_satisfaction[
+  tolower(survey$life_satisfaction) %in%
+    c("rather satisfied", "rather happy")
+] <- 6
+
+survey$life_satisfaction[
+  tolower(survey$life_satisfaction) %in%
+    c("rather unsatisfied", "rather unhappy")
+] <- 5
+
+survey$life_satisfaction[
+  tolower(survey$life_satisfaction) %in%
+    c("somewhat unsatisfied", "somewhat unhappy")
+] <- 3
+
+survey$life_satisfaction[
+  tolower(survey$life_satisfaction) %in%
+    c("not satisfied", "not happy")
+] <- 1
+
+survey$life_satisfaction <-
+  as.integer(survey$life_satisfaction)
+```
+
+## Result
+
+```{r}
+summary(survey$life_satisfaction)
+```
+
+All responses now use a common numeric scale.
+
+# Removing Duplicate Respondents
+
+## Checking for Duplicates
+
+```{r}
+duplicated(survey$respondent_id)
+```
+
+## Removing Duplicates
+
+```{r}
+survey <- survey[
+  !duplicated(survey$respondent_id),
+]
+```
+
+Duplicate respondents are removed while retaining the first occurrence.
+
+# Creating a Tidy Dataset
+
+Columns that have been superseded by cleaner alternatives are removed.
+
+```{r}
+survey <- survey[
+  ,
+  !names(survey) %in%
+    c(
+      "annual_income_usd",
+      "employment_status"
+    )
+]
+```
+
+# Final Data Quality Assessment
+
+```{r}
+skimr::skim(survey)
+```
+
+## Main Improvements
+
+The cleaned dataset now features:
+
+- standardized variable names
+- consistent data types
+- properly encoded missing values
+- logical employment status
+- reconciled life-satisfaction scale
+- duplicate records removed
+- implausible ages corrected
+
+# Exploratory Analysis
+
+## Income and Life Satisfaction
+
+```{r}
+ggplot(
+  survey,
+  aes(
+    x = income_clean,
+    y = life_satisfaction
+  )
+) +
+  geom_point() +
+  geom_smooth(
+    method = "lm",
+    colour = "blue",
+    se = TRUE
+  ) +
+  labs(
+    title = "Income and Life Satisfaction",
+    x = "Annual Income (USD)",
+    y = "Life Satisfaction"
+  )
+```
+
+The scatterplot suggests a positive association between income and life satisfaction.
+
+## Correlation
+
+```{r}
+cor(
+  survey$income_clean,
+  survey$life_satisfaction,
+  use = "complete.obs"
+)
+```
+
+# Conclusion
+
+This project demonstrates several common data-cleaning tasks encountered in real-world datasets:
+
+- auditing raw data
+- standardizing variable names
+- converting data types
+- handling missing values
+- correcting implausible values
+- removing duplicates
+- harmonizing measurement scales
+
+After cleaning, the dataset is suitable for descriptive statistics, visualization, and further statistical analysis.

@@ -7,6 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 <meta name="author" content="Christian Geist">
+<meta name="description" content="Transforming information from a physical coffee menu into structured, tidy data for exploratory analysis in R.">
 
 <title>From a Physical Coffee Menu to Tidy Data in R – CSS Portfolio Christian Geist</title>
 <style>
@@ -178,16 +179,10 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
    
   <ul>
   <li><a href="#project-overview" id="toc-project-overview" class="nav-link active" data-scroll-target="#project-overview">Project Overview</a></li>
-  <li><a href="#packages" id="toc-packages" class="nav-link" data-scroll-target="#packages">Packages</a></li>
-  <li><a href="#from-a-physical-menu-to-data" id="toc-from-a-physical-menu-to-data" class="nav-link" data-scroll-target="#from-a-physical-menu-to-data">From a Physical Menu to Data</a></li>
-  <li><a href="#creating-the-digital-dataset" id="toc-creating-the-digital-dataset" class="nav-link" data-scroll-target="#creating-the-digital-dataset">Creating the Digital Dataset</a></li>
-  <li><a href="#representing-unavailable-combinations" id="toc-representing-unavailable-combinations" class="nav-link" data-scroll-target="#representing-unavailable-combinations">Representing Unavailable Combinations</a></li>
-  <li><a href="#reshaping-the-data" id="toc-reshaping-the-data" class="nav-link" data-scroll-target="#reshaping-the-data">Reshaping the Data</a></li>
-  <li><a href="#checking-the-tidy-dataset" id="toc-checking-the-tidy-dataset" class="nav-link" data-scroll-target="#checking-the-tidy-dataset">Checking the Tidy Dataset</a></li>
-  <li><a href="#preparing-cup-size-for-analysis" id="toc-preparing-cup-size-for-analysis" class="nav-link" data-scroll-target="#preparing-cup-size-for-analysis">Preparing Cup Size for Analysis</a></li>
-  <li><a href="#identifying-drinks-with-multiple-sizes" id="toc-identifying-drinks-with-multiple-sizes" class="nav-link" data-scroll-target="#identifying-drinks-with-multiple-sizes">Identifying Drinks with Multiple Sizes</a></li>
-  <li><a href="#visualizing-price-changes-by-cup-size" id="toc-visualizing-price-changes-by-cup-size" class="nav-link" data-scroll-target="#visualizing-price-changes-by-cup-size">Visualizing Price Changes by Cup Size</a></li>
-  <li><a href="#interpreting-the-price-patterns" id="toc-interpreting-the-price-patterns" class="nav-link" data-scroll-target="#interpreting-the-price-patterns">Interpreting the Price Patterns</a></li>
+  <li><a href="#from-a-physical-menu-to-structured-data" id="toc-from-a-physical-menu-to-structured-data" class="nav-link" data-scroll-target="#from-a-physical-menu-to-structured-data">From a Physical Menu to Structured Data</a></li>
+  <li><a href="#reshaping-into-tidy-data" id="toc-reshaping-into-tidy-data" class="nav-link" data-scroll-target="#reshaping-into-tidy-data">Reshaping into Tidy Data</a></li>
+  <li><a href="#identifying-comparable-products" id="toc-identifying-comparable-products" class="nav-link" data-scroll-target="#identifying-comparable-products">Identifying Comparable Products</a></li>
+  <li><a href="#visualising-price-differences" id="toc-visualising-price-differences" class="nav-link" data-scroll-target="#visualising-price-differences">Visualising Price Differences</a></li>
   <li><a href="#conclusion" id="toc-conclusion" class="nav-link" data-scroll-target="#conclusion">Conclusion</a></li>
   </ul>
 </nav>
@@ -199,12 +194,17 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <div class="quarto-title">
 <h1 class="title">From a Physical Coffee Menu to Tidy Data in R</h1>
   <div class="quarto-categories">
-    <div class="quarto-category">code</div>
+    <div class="quarto-category">R</div>
     <div class="quarto-category">data wrangling</div>
-    <div class="quarto-category">visualization</div>
+    <div class="quarto-category">visualisation</div>
   </div>
   </div>
 
+<div>
+  <div class="description">
+    Transforming information from a physical coffee menu into structured, tidy data for exploratory analysis in R.
+  </div>
+</div>
 
 
 <div class="quarto-title-meta">
@@ -227,325 +227,510 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 
 <section id="project-overview" class="level3">
 <h3 class="anchored" data-anchor-id="project-overview">Project Overview</h3>
-<p>Not all data begins as a spreadsheet. In this project, I worked with a physical coffee shop menu and transformed information designed to be read visually into a structured dataset that can be analyzed in R.</p>
-<p><img src="menu.png" class="img-fluid" style="width:40.0%"></p>
-<p>The menu lists different categories of drinks, individual products, available cup sizes, and prices. However, these pieces of information are communicated through the layout of the menu rather than through rows and columns. This makes the first step a data-modeling problem: deciding what should count as an observation and how information from the physical menu should be represented as variables.</p>
-<p>I first transcribed part of the menu into a <strong>wide-format dataset</strong>, where each row represents a drink and separate columns store the prices for the available cup sizes. I then reshaped this table into a <strong>long, tidy dataset</strong>, where each available drink-size-price combination represents one observation.</p>
-<p>Finally, I used the resulting data to compare how prices change with cup size across drinks.</p>
+<p>Not all data begins as a spreadsheet. This project demonstrates how information from a physical coffee shop menu can be transformed into a structured dataset for analysis in R.</p>
+<p>The menu communicates product categories, available serving options, and prices through its visual layout rather than a conventional table. I first translate this information into a wide-format dataset, then reshape it into tidy data containing one observation per available drink-serving-price combination.</p>
+<p>Finally, I explore how prices vary across products and serving categories.</p>
+<p><br></p>
 </section>
-<section id="packages" class="level3">
-<h3 class="anchored" data-anchor-id="packages">Packages</h3>
-<div class="cell">
-<details class="code-fold">
-<summary>Code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(tidyverse)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</details>
-</div>
-</section>
-<section id="from-a-physical-menu-to-data" class="level3">
-<h3 class="anchored" data-anchor-id="from-a-physical-menu-to-data">From a Physical Menu to Data</h3>
-<p>The original menu is designed for people rather than statistical software. Information about a drink is communicated through several visual elements:</p>
-<ul>
-<li>drinks are grouped under category headings</li>
-<li>drink names identify individual products</li>
-<li>columns and cup colors represent different sizes</li>
-<li>prices appear at the intersection of drinks and sizes</li>
-<li>some drinks are not available in every size</li>
-</ul>
-<p>Before entering the information into R, these visual relationships therefore need to be translated into an explicit data structure.</p>
-<p>For this project, I focus on three sections of the menu:</p>
-<ul>
-<li>Traditional</li>
-<li>Espresso Bar</li>
-<li>Batch Brewed Coffee</li>
-</ul>
-<p>The main variables I identified are the drink category, drink name, cup size, and price.</p>
-</section>
-<section id="creating-the-digital-dataset" class="level3">
-<h3 class="anchored" data-anchor-id="creating-the-digital-dataset">Creating the Digital Dataset</h3>
-<p>My first representation of the menu uses <strong>wide format</strong>. Each drink is represented by one row, while the prices associated with the different cup sizes are stored in separate columns.</p>
-<div class="cell">
-<details class="code-fold">
-<summary>Code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>category <span class="ot">&lt;-</span> <span class="fu">c</span>(</span>
-<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">rep</span>(<span class="st">"TRADITIONAL"</span>, <span class="dv">2</span>),</span>
-<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">rep</span>(<span class="st">"ESPRESSO BAR"</span>, <span class="dv">6</span>),</span>
-<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">rep</span>(<span class="st">"BATCH BREWED COFFEE"</span>, <span class="dv">4</span>)</span>
-<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>drink <span class="ot">&lt;-</span> <span class="fu">c</span>(</span>
-<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>  <span class="st">"Espresso"</span>,</span>
-<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>  <span class="st">"Macchiato"</span>,</span>
-<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>  <span class="st">"Americano"</span>,</span>
-<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>  <span class="st">"Cappuccino"</span>,</span>
-<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a>  <span class="st">"Latte"</span>,</span>
-<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a>  <span class="st">"House Vanilla Latte"</span>,</span>
-<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a>  <span class="st">"Mocha"</span>,</span>
-<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a>  <span class="st">"Hot Chocolate"</span>,</span>
-<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a>  <span class="st">"To go Drip Coffee"</span>,</span>
-<span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a>  <span class="st">"Dine in Drip Coffee"</span>,</span>
-<span id="cb2-18"><a href="#cb2-18" aria-hidden="true" tabindex="-1"></a>  <span class="st">"Café Au Lait"</span>,</span>
-<span id="cb2-19"><a href="#cb2-19" aria-hidden="true" tabindex="-1"></a>  <span class="st">"Classic Cold Brew"</span></span>
-<span id="cb2-20"><a href="#cb2-20" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb2-21"><a href="#cb2-21" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-22"><a href="#cb2-22" aria-hidden="true" tabindex="-1"></a>white <span class="ot">&lt;-</span> <span class="fu">c</span>(</span>
-<span id="cb2-23"><a href="#cb2-23" aria-hidden="true" tabindex="-1"></a>  <span class="fl">2.95</span>, <span class="fl">3.50</span>,</span>
-<span id="cb2-24"><a href="#cb2-24" aria-hidden="true" tabindex="-1"></a>  <span class="fl">3.25</span>, <span class="fl">4.25</span>, <span class="fl">4.25</span>, <span class="fl">5.00</span>, <span class="fl">5.00</span>, <span class="fl">3.75</span>,</span>
-<span id="cb2-25"><a href="#cb2-25" aria-hidden="true" tabindex="-1"></a>  <span class="fl">3.50</span>, <span class="fl">3.50</span>, <span class="fl">3.50</span>, <span class="cn">NA</span></span>
-<span id="cb2-26"><a href="#cb2-26" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb2-27"><a href="#cb2-27" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-28"><a href="#cb2-28" aria-hidden="true" tabindex="-1"></a>blue <span class="ot">&lt;-</span> <span class="fu">c</span>(</span>
-<span id="cb2-29"><a href="#cb2-29" aria-hidden="true" tabindex="-1"></a>  <span class="cn">NA</span>, <span class="cn">NA</span>,</span>
-<span id="cb2-30"><a href="#cb2-30" aria-hidden="true" tabindex="-1"></a>  <span class="fl">3.75</span>, <span class="fl">5.00</span>, <span class="fl">5.00</span>, <span class="fl">5.75</span>, <span class="fl">5.75</span>, <span class="fl">4.50</span>,</span>
-<span id="cb2-31"><a href="#cb2-31" aria-hidden="true" tabindex="-1"></a>  <span class="fl">4.00</span>, <span class="cn">NA</span>, <span class="fl">4.25</span>, <span class="cn">NA</span></span>
-<span id="cb2-32"><a href="#cb2-32" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb2-33"><a href="#cb2-33" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-34"><a href="#cb2-34" aria-hidden="true" tabindex="-1"></a>iced <span class="ot">&lt;-</span> <span class="fu">c</span>(</span>
-<span id="cb2-35"><a href="#cb2-35" aria-hidden="true" tabindex="-1"></a>  <span class="cn">NA</span>, <span class="cn">NA</span>,</span>
-<span id="cb2-36"><a href="#cb2-36" aria-hidden="true" tabindex="-1"></a>  <span class="fl">4.25</span>, <span class="cn">NA</span>, <span class="fl">5.50</span>, <span class="fl">6.25</span>, <span class="fl">6.25</span>, <span class="cn">NA</span>,</span>
-<span id="cb2-37"><a href="#cb2-37" aria-hidden="true" tabindex="-1"></a>  <span class="fl">4.50</span>, <span class="cn">NA</span>, <span class="cn">NA</span>, <span class="fl">5.25</span></span>
-<span id="cb2-38"><a href="#cb2-38" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb2-39"><a href="#cb2-39" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-40"><a href="#cb2-40" aria-hidden="true" tabindex="-1"></a>drinks_wide <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(</span>
-<span id="cb2-41"><a href="#cb2-41" aria-hidden="true" tabindex="-1"></a>  category,</span>
-<span id="cb2-42"><a href="#cb2-42" aria-hidden="true" tabindex="-1"></a>  drink,</span>
-<span id="cb2-43"><a href="#cb2-43" aria-hidden="true" tabindex="-1"></a>  white,</span>
-<span id="cb2-44"><a href="#cb2-44" aria-hidden="true" tabindex="-1"></a>  blue,</span>
-<span id="cb2-45"><a href="#cb2-45" aria-hidden="true" tabindex="-1"></a>  iced</span>
-<span id="cb2-46"><a href="#cb2-46" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb2-47"><a href="#cb2-47" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-48"><a href="#cb2-48" aria-hidden="true" tabindex="-1"></a>drinks_wide</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</details>
-<div class="cell-output cell-output-stdout">
-<pre><code>              category               drink white blue iced
-1          TRADITIONAL            Espresso  2.95   NA   NA
-2          TRADITIONAL           Macchiato  3.50   NA   NA
-3         ESPRESSO BAR           Americano  3.25 3.75 4.25
-4         ESPRESSO BAR          Cappuccino  4.25 5.00   NA
-5         ESPRESSO BAR               Latte  4.25 5.00 5.50
-6         ESPRESSO BAR House Vanilla Latte  5.00 5.75 6.25
-7         ESPRESSO BAR               Mocha  5.00 5.75 6.25
-8         ESPRESSO BAR       Hot Chocolate  3.75 4.50   NA
-9  BATCH BREWED COFFEE   To go Drip Coffee  3.50 4.00 4.50
-10 BATCH BREWED COFFEE Dine in Drip Coffee  3.50   NA   NA
-11 BATCH BREWED COFFEE        Café Au Lait  3.50 4.25   NA
-12 BATCH BREWED COFFEE   Classic Cold Brew    NA   NA 5.25</code></pre>
-</div>
-</div>
-<p>The resulting table has one row for each drink and three possible price columns: <code>white</code>, <code>blue</code>, and <code>iced</code>.</p>
-</section>
-<section id="representing-unavailable-combinations" class="level3">
-<h3 class="anchored" data-anchor-id="representing-unavailable-combinations">Representing Unavailable Combinations</h3>
-<p>One of the main challenges in transcribing the menu is that not every drink is sold in every cup size. For example, Americano has prices for all three sizes, while Cappuccino has no iced price. Traditional drinks such as Espresso and Macchiato are not offered using this three-size system at all.</p>
-<p>Rather than entering a price that does not exist, I use <code>NA</code> to represent these unavailable drink-size combinations. This allows all drinks to follow the same column structure without treating an unavailable size as an actual observation.</p>
-<div class="cell">
-<details class="code-fold">
-<summary>Code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>drinks_wide <span class="sc">|&gt;</span></span>
-<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(drink, white, blue, iced)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</details>
-<div class="cell-output cell-output-stdout">
-<pre><code>                 drink white blue iced
-1             Espresso  2.95   NA   NA
-2            Macchiato  3.50   NA   NA
-3            Americano  3.25 3.75 4.25
-4           Cappuccino  4.25 5.00   NA
-5                Latte  4.25 5.00 5.50
-6  House Vanilla Latte  5.00 5.75 6.25
-7                Mocha  5.00 5.75 6.25
-8        Hot Chocolate  3.75 4.50   NA
-9    To go Drip Coffee  3.50 4.00 4.50
-10 Dine in Drip Coffee  3.50   NA   NA
-11        Café Au Lait  3.50 4.25   NA
-12   Classic Cold Brew    NA   NA 5.25</code></pre>
-</div>
-</div>
-<p>Although this wide representation follows the visual structure of the menu quite closely, it is not necessarily the most useful structure for analysis.</p>
-</section>
-<section id="reshaping-the-data" class="level3">
-<h3 class="anchored" data-anchor-id="reshaping-the-data">Reshaping the Data</h3>
-<p>In the wide dataset, cup size is effectively stored in the column names <code>white</code>, <code>blue</code>, and <code>iced</code>, while the values inside those columns are prices.</p>
-<p>For analysis, I want cup size to be a variable of its own. I therefore reshape the dataset from wide to long format using <code>pivot_longer()</code>.</p>
-<div class="cell">
-<details class="code-fold">
-<summary>Code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>drinks_tidy <span class="ot">&lt;-</span> drinks_wide <span class="sc">|&gt;</span></span>
-<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">pivot_longer</span>(</span>
-<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>    <span class="at">cols =</span> <span class="fu">c</span>(white, blue, iced),</span>
-<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">names_to =</span> <span class="st">"size"</span>,</span>
-<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">values_to =</span> <span class="st">"price"</span>,</span>
-<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>    <span class="at">values_drop_na =</span> <span class="cn">TRUE</span></span>
-<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>  )</span>
-<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a>drinks_tidy</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</details>
-<div class="cell-output cell-output-stdout">
-<pre><code># A tibble: 25 × 4
-   category     drink      size  price
-   &lt;chr&gt;        &lt;chr&gt;      &lt;chr&gt; &lt;dbl&gt;
- 1 TRADITIONAL  Espresso   white  2.95
- 2 TRADITIONAL  Macchiato  white  3.5 
- 3 ESPRESSO BAR Americano  white  3.25
- 4 ESPRESSO BAR Americano  blue   3.75
- 5 ESPRESSO BAR Americano  iced   4.25
- 6 ESPRESSO BAR Cappuccino white  4.25
- 7 ESPRESSO BAR Cappuccino blue   5   
- 8 ESPRESSO BAR Latte      white  4.25
- 9 ESPRESSO BAR Latte      blue   5   
-10 ESPRESSO BAR Latte      iced   5.5 
-# ℹ 15 more rows</code></pre>
-</div>
-</div>
-<p>The structure has now changed from: <strong>one row per drink</strong> to <strong>one row per available drink-size-price combination.</strong></p>
-<p>The variables are now explicitly represented as:</p>
+<section id="from-a-physical-menu-to-structured-data" class="level3">
+<h3 class="anchored" data-anchor-id="from-a-physical-menu-to-structured-data">From a Physical Menu to Structured Data</h3>
+<p>The original menu groups drinks into categories and displays prices across different serving options.</p>
+<p>To represent this information digitally, I identify four variables:</p>
 <ul>
 <li><code>category</code>: the section of the menu</li>
 <li><code>drink</code>: the individual product</li>
-<li><code>size</code>: the available cup size</li>
-<li><code>price</code>: the price for that particular drink and size</li>
+<li><code>size</code>: the serving category</li>
+<li><code>price</code>: the price of that product in the corresponding serving category</li>
 </ul>
-<p>The <code>values_drop_na = TRUE</code> argument is important here because the missing values in the wide dataset represent combinations that do not exist on the menu. Dropping them means the long dataset contains only products and sizes that are actually available.</p>
-</section>
-<section id="checking-the-tidy-dataset" class="level3">
-<h3 class="anchored" data-anchor-id="checking-the-tidy-dataset">Checking the Tidy Dataset</h3>
-<p>After restructuring the data, I inspect its structure before proceeding with the analysis.</p>
+<p>The initial dataset uses <strong>wide format</strong>, with one row per drink and separate columns for each serving option.</p>
 <div class="cell">
 <details class="code-fold">
 <summary>Code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="fu">glimpse</span>(drinks_tidy)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>category <span class="ot">&lt;-</span> <span class="fu">c</span>(</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">rep</span>(<span class="st">"TRADITIONAL"</span>, <span class="dv">2</span>),</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">rep</span>(<span class="st">"ESPRESSO BAR"</span>, <span class="dv">6</span>),</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">rep</span>(<span class="st">"BATCH BREWED COFFEE"</span>, <span class="dv">4</span>)</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>drink <span class="ot">&lt;-</span> <span class="fu">c</span>(</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>  <span class="st">"Espresso"</span>,</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>  <span class="st">"Macchiato"</span>,</span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>  <span class="st">"Americano"</span>,</span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>  <span class="st">"Cappuccino"</span>,</span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>  <span class="st">"Latte"</span>,</span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>  <span class="st">"House Vanilla Latte"</span>,</span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>  <span class="st">"Mocha"</span>,</span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>  <span class="st">"Hot Chocolate"</span>,</span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>  <span class="st">"To go Drip Coffee"</span>,</span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a>  <span class="st">"Dine in Drip Coffee"</span>,</span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a>  <span class="st">"Café Au Lait"</span>,</span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a>  <span class="st">"Classic Cold Brew"</span></span>
+<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a>white <span class="ot">&lt;-</span> <span class="fu">c</span>(</span>
+<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a>  <span class="fl">2.95</span>, <span class="fl">3.50</span>,</span>
+<span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a>  <span class="fl">3.25</span>, <span class="fl">4.25</span>, <span class="fl">4.25</span>, <span class="fl">5.00</span>, <span class="fl">5.00</span>, <span class="fl">3.75</span>,</span>
+<span id="cb1-25"><a href="#cb1-25" aria-hidden="true" tabindex="-1"></a>  <span class="fl">3.50</span>, <span class="fl">3.50</span>, <span class="fl">3.50</span>, <span class="cn">NA</span></span>
+<span id="cb1-26"><a href="#cb1-26" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb1-27"><a href="#cb1-27" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-28"><a href="#cb1-28" aria-hidden="true" tabindex="-1"></a>blue <span class="ot">&lt;-</span> <span class="fu">c</span>(</span>
+<span id="cb1-29"><a href="#cb1-29" aria-hidden="true" tabindex="-1"></a>  <span class="cn">NA</span>, <span class="cn">NA</span>,</span>
+<span id="cb1-30"><a href="#cb1-30" aria-hidden="true" tabindex="-1"></a>  <span class="fl">3.75</span>, <span class="fl">5.00</span>, <span class="fl">5.00</span>, <span class="fl">5.75</span>, <span class="fl">5.75</span>, <span class="fl">4.50</span>,</span>
+<span id="cb1-31"><a href="#cb1-31" aria-hidden="true" tabindex="-1"></a>  <span class="fl">4.00</span>, <span class="cn">NA</span>, <span class="fl">4.25</span>, <span class="cn">NA</span></span>
+<span id="cb1-32"><a href="#cb1-32" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb1-33"><a href="#cb1-33" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-34"><a href="#cb1-34" aria-hidden="true" tabindex="-1"></a>iced <span class="ot">&lt;-</span> <span class="fu">c</span>(</span>
+<span id="cb1-35"><a href="#cb1-35" aria-hidden="true" tabindex="-1"></a>  <span class="cn">NA</span>, <span class="cn">NA</span>,</span>
+<span id="cb1-36"><a href="#cb1-36" aria-hidden="true" tabindex="-1"></a>  <span class="fl">4.25</span>, <span class="cn">NA</span>, <span class="fl">5.50</span>, <span class="fl">6.25</span>, <span class="fl">6.25</span>, <span class="cn">NA</span>,</span>
+<span id="cb1-37"><a href="#cb1-37" aria-hidden="true" tabindex="-1"></a>  <span class="fl">4.50</span>, <span class="cn">NA</span>, <span class="cn">NA</span>, <span class="fl">5.25</span></span>
+<span id="cb1-38"><a href="#cb1-38" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb1-39"><a href="#cb1-39" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-40"><a href="#cb1-40" aria-hidden="true" tabindex="-1"></a>drinks_wide <span class="ot">&lt;-</span> <span class="fu">tibble</span>(</span>
+<span id="cb1-41"><a href="#cb1-41" aria-hidden="true" tabindex="-1"></a>  category,</span>
+<span id="cb1-42"><a href="#cb1-42" aria-hidden="true" tabindex="-1"></a>  drink,</span>
+<span id="cb1-43"><a href="#cb1-43" aria-hidden="true" tabindex="-1"></a>  white,</span>
+<span id="cb1-44"><a href="#cb1-44" aria-hidden="true" tabindex="-1"></a>  blue,</span>
+<span id="cb1-45"><a href="#cb1-45" aria-hidden="true" tabindex="-1"></a>  iced</span>
+<span id="cb1-46"><a href="#cb1-46" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb1-47"><a href="#cb1-47" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-48"><a href="#cb1-48" aria-hidden="true" tabindex="-1"></a>knitr<span class="sc">::</span><span class="fu">kable</span>(</span>
+<span id="cb1-49"><a href="#cb1-49" aria-hidden="true" tabindex="-1"></a>  drinks_wide,</span>
+<span id="cb1-50"><a href="#cb1-50" aria-hidden="true" tabindex="-1"></a>  <span class="at">digits =</span> <span class="dv">2</span></span>
+<span id="cb1-51"><a href="#cb1-51" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
-<div class="cell-output cell-output-stdout">
-<pre><code>Rows: 25
-Columns: 4
-$ category &lt;chr&gt; "TRADITIONAL", "TRADITIONAL", "ESPRESSO BAR", "ESPRESSO BAR",…
-$ drink    &lt;chr&gt; "Espresso", "Macchiato", "Americano", "Americano", "Americano…
-$ size     &lt;chr&gt; "white", "white", "white", "blue", "iced", "white", "blue", "…
-$ price    &lt;dbl&gt; 2.95, 3.50, 3.25, 3.75, 4.25, 4.25, 5.00, 4.25, 5.00, 5.50, 5…</code></pre>
+<div id="tbl-wide" class="cell quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-wide-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;1: Coffee menu data represented in wide format
+</figcaption>
+<div aria-describedby="tbl-wide-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div class="cell-output-display">
+<table class="cell caption-top table table-sm table-striped small">
+<thead>
+<tr class="header">
+<th style="text-align: left;">category</th>
+<th style="text-align: left;">drink</th>
+<th style="text-align: right;">white</th>
+<th style="text-align: right;">blue</th>
+<th style="text-align: right;">iced</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">TRADITIONAL</td>
+<td style="text-align: left;">Espresso</td>
+<td style="text-align: right;">2.95</td>
+<td style="text-align: right;">NA</td>
+<td style="text-align: right;">NA</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">TRADITIONAL</td>
+<td style="text-align: left;">Macchiato</td>
+<td style="text-align: right;">3.50</td>
+<td style="text-align: right;">NA</td>
+<td style="text-align: right;">NA</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">ESPRESSO BAR</td>
+<td style="text-align: left;">Americano</td>
+<td style="text-align: right;">3.25</td>
+<td style="text-align: right;">3.75</td>
+<td style="text-align: right;">4.25</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">ESPRESSO BAR</td>
+<td style="text-align: left;">Cappuccino</td>
+<td style="text-align: right;">4.25</td>
+<td style="text-align: right;">5.00</td>
+<td style="text-align: right;">NA</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">ESPRESSO BAR</td>
+<td style="text-align: left;">Latte</td>
+<td style="text-align: right;">4.25</td>
+<td style="text-align: right;">5.00</td>
+<td style="text-align: right;">5.50</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">ESPRESSO BAR</td>
+<td style="text-align: left;">House Vanilla Latte</td>
+<td style="text-align: right;">5.00</td>
+<td style="text-align: right;">5.75</td>
+<td style="text-align: right;">6.25</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">ESPRESSO BAR</td>
+<td style="text-align: left;">Mocha</td>
+<td style="text-align: right;">5.00</td>
+<td style="text-align: right;">5.75</td>
+<td style="text-align: right;">6.25</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">ESPRESSO BAR</td>
+<td style="text-align: left;">Hot Chocolate</td>
+<td style="text-align: right;">3.75</td>
+<td style="text-align: right;">4.50</td>
+<td style="text-align: right;">NA</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">BATCH BREWED COFFEE</td>
+<td style="text-align: left;">To go Drip Coffee</td>
+<td style="text-align: right;">3.50</td>
+<td style="text-align: right;">4.00</td>
+<td style="text-align: right;">4.50</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">BATCH BREWED COFFEE</td>
+<td style="text-align: left;">Dine in Drip Coffee</td>
+<td style="text-align: right;">3.50</td>
+<td style="text-align: right;">NA</td>
+<td style="text-align: right;">NA</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">BATCH BREWED COFFEE</td>
+<td style="text-align: left;">Café Au Lait</td>
+<td style="text-align: right;">3.50</td>
+<td style="text-align: right;">4.25</td>
+<td style="text-align: right;">NA</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">BATCH BREWED COFFEE</td>
+<td style="text-align: left;">Classic Cold Brew</td>
+<td style="text-align: right;">NA</td>
+<td style="text-align: right;">NA</td>
+<td style="text-align: right;">5.25</td>
+</tr>
+</tbody>
+</table>
 </div>
 </div>
-<p>Unlike the original menu, the resulting dataset makes the relationship between a drink, its size, and its price explicit in every row. For example, the three prices of an Americano are no longer distributed across three separate columns. They appear as three observations belonging to the same drink.</p>
-<div class="cell">
-<details class="code-fold">
-<summary>Code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>drinks_tidy <span class="sc">|&gt;</span></span>
-<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a><span class="fu">filter</span>(drink <span class="sc">==</span> <span class="st">"Americano"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</details>
-<div class="cell-output cell-output-stdout">
-<pre><code># A tibble: 3 × 4
-  category     drink     size  price
-  &lt;chr&gt;        &lt;chr&gt;     &lt;chr&gt; &lt;dbl&gt;
-1 ESPRESSO BAR Americano white  3.25
-2 ESPRESSO BAR Americano blue   3.75
-3 ESPRESSO BAR Americano iced   4.25</code></pre>
+</figure>
 </div>
 </div>
-<p>This structure is particularly helpful for operations such as grouping observations by drink or size, calculating price differences, and visualizing how a variable changes across cup sizes.</p>
+<p>Unavailable combinations are represented by <code>NA</code>. These values indicate that a particular drink is not offered in that serving category, rather than a missing price for an available product.</p>
+<p><br></p>
 </section>
-<section id="preparing-cup-size-for-analysis" class="level3">
-<h3 class="anchored" data-anchor-id="preparing-cup-size-for-analysis">Preparing Cup Size for Analysis</h3>
-<p>Before comparing prices, I need to make sure R understands the intended order of the cup sizes. If <code>size</code> remains a character variable, there is no information telling R that white comes before blue and blue comes before iced. I therefore convert it to an ordered factor.</p>
+<section id="reshaping-into-tidy-data" class="level3">
+<h3 class="anchored" data-anchor-id="reshaping-into-tidy-data">Reshaping into Tidy Data</h3>
+<p>In the wide dataset, serving categories are encoded as column names. This makes comparisons across serving options less convenient.</p>
+<p>I therefore use <code>pivot_longer()</code> to transform the dataset into long format, where each row represents one available drink-serving-price combination.</p>
 <div class="cell">
 <details class="code-fold">
 <summary>Code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a>drinks_tidy <span class="ot">&lt;-</span> drinks_tidy <span class="sc">|&gt;</span></span>
-<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
-<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>    <span class="at">size =</span> <span class="fu">factor</span>(</span>
-<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a>      size,</span>
-<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a>      <span class="at">levels =</span> <span class="fu">c</span>(<span class="st">"white"</span>, <span class="st">"blue"</span>, <span class="st">"iced"</span>),</span>
-<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a>      <span class="at">ordered =</span> <span class="cn">TRUE</span></span>
-<span id="cb12-7"><a href="#cb12-7" aria-hidden="true" tabindex="-1"></a>      )</span>
-<span id="cb12-8"><a href="#cb12-8" aria-hidden="true" tabindex="-1"></a>    )</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>drinks_tidy <span class="ot">&lt;-</span> drinks_wide <span class="sc">|&gt;</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">pivot_longer</span>(</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>    <span class="at">cols =</span> <span class="fu">c</span>(white, blue, iced),</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">names_to =</span> <span class="st">"size"</span>,</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">values_to =</span> <span class="st">"price"</span>,</span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>    <span class="at">values_drop_na =</span> <span class="cn">TRUE</span></span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>    <span class="at">size =</span> <span class="fu">factor</span>(</span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>      size,</span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>      <span class="at">levels =</span> <span class="fu">c</span>(<span class="st">"white"</span>, <span class="st">"blue"</span>, <span class="st">"iced"</span>),</span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a>      <span class="at">ordered =</span> <span class="cn">TRUE</span></span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a>knitr<span class="sc">::</span><span class="fu">kable</span>(</span>
+<span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a>  drinks_tidy,</span>
+<span id="cb2-18"><a href="#cb2-18" aria-hidden="true" tabindex="-1"></a>  <span class="at">digits =</span> <span class="dv">2</span></span>
+<span id="cb2-19"><a href="#cb2-19" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
+<div id="tbl-tidy" class="cell quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-tidy-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;2: Coffee menu data transformed into tidy format
+</figcaption>
+<div aria-describedby="tbl-tidy-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div class="cell-output-display">
+<table class="cell caption-top table table-sm table-striped small">
+<thead>
+<tr class="header">
+<th style="text-align: left;">category</th>
+<th style="text-align: left;">drink</th>
+<th style="text-align: left;">size</th>
+<th style="text-align: right;">price</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">TRADITIONAL</td>
+<td style="text-align: left;">Espresso</td>
+<td style="text-align: left;">white</td>
+<td style="text-align: right;">2.95</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">TRADITIONAL</td>
+<td style="text-align: left;">Macchiato</td>
+<td style="text-align: left;">white</td>
+<td style="text-align: right;">3.50</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">ESPRESSO BAR</td>
+<td style="text-align: left;">Americano</td>
+<td style="text-align: left;">white</td>
+<td style="text-align: right;">3.25</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">ESPRESSO BAR</td>
+<td style="text-align: left;">Americano</td>
+<td style="text-align: left;">blue</td>
+<td style="text-align: right;">3.75</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">ESPRESSO BAR</td>
+<td style="text-align: left;">Americano</td>
+<td style="text-align: left;">iced</td>
+<td style="text-align: right;">4.25</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">ESPRESSO BAR</td>
+<td style="text-align: left;">Cappuccino</td>
+<td style="text-align: left;">white</td>
+<td style="text-align: right;">4.25</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">ESPRESSO BAR</td>
+<td style="text-align: left;">Cappuccino</td>
+<td style="text-align: left;">blue</td>
+<td style="text-align: right;">5.00</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">ESPRESSO BAR</td>
+<td style="text-align: left;">Latte</td>
+<td style="text-align: left;">white</td>
+<td style="text-align: right;">4.25</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">ESPRESSO BAR</td>
+<td style="text-align: left;">Latte</td>
+<td style="text-align: left;">blue</td>
+<td style="text-align: right;">5.00</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">ESPRESSO BAR</td>
+<td style="text-align: left;">Latte</td>
+<td style="text-align: left;">iced</td>
+<td style="text-align: right;">5.50</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">ESPRESSO BAR</td>
+<td style="text-align: left;">House Vanilla Latte</td>
+<td style="text-align: left;">white</td>
+<td style="text-align: right;">5.00</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">ESPRESSO BAR</td>
+<td style="text-align: left;">House Vanilla Latte</td>
+<td style="text-align: left;">blue</td>
+<td style="text-align: right;">5.75</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">ESPRESSO BAR</td>
+<td style="text-align: left;">House Vanilla Latte</td>
+<td style="text-align: left;">iced</td>
+<td style="text-align: right;">6.25</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">ESPRESSO BAR</td>
+<td style="text-align: left;">Mocha</td>
+<td style="text-align: left;">white</td>
+<td style="text-align: right;">5.00</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">ESPRESSO BAR</td>
+<td style="text-align: left;">Mocha</td>
+<td style="text-align: left;">blue</td>
+<td style="text-align: right;">5.75</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">ESPRESSO BAR</td>
+<td style="text-align: left;">Mocha</td>
+<td style="text-align: left;">iced</td>
+<td style="text-align: right;">6.25</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">ESPRESSO BAR</td>
+<td style="text-align: left;">Hot Chocolate</td>
+<td style="text-align: left;">white</td>
+<td style="text-align: right;">3.75</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">ESPRESSO BAR</td>
+<td style="text-align: left;">Hot Chocolate</td>
+<td style="text-align: left;">blue</td>
+<td style="text-align: right;">4.50</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">BATCH BREWED COFFEE</td>
+<td style="text-align: left;">To go Drip Coffee</td>
+<td style="text-align: left;">white</td>
+<td style="text-align: right;">3.50</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">BATCH BREWED COFFEE</td>
+<td style="text-align: left;">To go Drip Coffee</td>
+<td style="text-align: left;">blue</td>
+<td style="text-align: right;">4.00</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">BATCH BREWED COFFEE</td>
+<td style="text-align: left;">To go Drip Coffee</td>
+<td style="text-align: left;">iced</td>
+<td style="text-align: right;">4.50</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">BATCH BREWED COFFEE</td>
+<td style="text-align: left;">Dine in Drip Coffee</td>
+<td style="text-align: left;">white</td>
+<td style="text-align: right;">3.50</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">BATCH BREWED COFFEE</td>
+<td style="text-align: left;">Café Au Lait</td>
+<td style="text-align: left;">white</td>
+<td style="text-align: right;">3.50</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">BATCH BREWED COFFEE</td>
+<td style="text-align: left;">Café Au Lait</td>
+<td style="text-align: left;">blue</td>
+<td style="text-align: right;">4.25</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">BATCH BREWED COFFEE</td>
+<td style="text-align: left;">Classic Cold Brew</td>
+<td style="text-align: left;">iced</td>
+<td style="text-align: right;">5.25</td>
+</tr>
+</tbody>
+</table>
 </div>
-<p>The sizes will now appear in the same progression as they do on the menu.</p>
+</div>
+</figure>
+</div>
+</div>
+<p>The transformation changes the unit of observation from <strong>one row per drink</strong> to <strong>one row per available serving option</strong>.</p>
+<p>The argument <code>values_drop_na = TRUE</code> removes combinations that are not offered on the menu, ensuring that the resulting dataset contains only valid products and prices.</p>
+<p>The serving categories are also converted into an ordered factor to preserve their presentation order in subsequent visualisations.</p>
+<p><br></p>
 </section>
-<section id="identifying-drinks-with-multiple-sizes" class="level3">
-<h3 class="anchored" data-anchor-id="identifying-drinks-with-multiple-sizes">Identifying Drinks with Multiple Sizes</h3>
-<p>To investigate price changes between cup sizes, a drink needs to have at least two available size-price combinations.</p>
-<p>I can identify these drinks directly from the long dataset by grouping the observations by drink and counting how many observations belong to each one.</p>
+<section id="identifying-comparable-products" class="level3">
+<h3 class="anchored" data-anchor-id="identifying-comparable-products">Identifying Comparable Products</h3>
+<p>To examine price differences across serving categories, I restrict the analysis to drinks offered in at least two categories.</p>
 <div class="cell">
 <details class="code-fold">
 <summary>Code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a>drinks_multiple_sizes <span class="ot">&lt;-</span> drinks_tidy <span class="sc">|&gt;</span></span>
-<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(drink) <span class="sc">|&gt;</span></span>
-<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(<span class="fu">n</span>() <span class="sc">&gt;</span> <span class="dv">1</span>) <span class="sc">|&gt;</span></span>
-<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ungroup</span>()</span>
-<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb13-6"><a href="#cb13-6" aria-hidden="true" tabindex="-1"></a>drinks_multiple_sizes</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</details>
-<div class="cell-output cell-output-stdout">
-<pre><code># A tibble: 21 × 4
-   category     drink               size  price
-   &lt;chr&gt;        &lt;chr&gt;               &lt;ord&gt; &lt;dbl&gt;
- 1 ESPRESSO BAR Americano           white  3.25
- 2 ESPRESSO BAR Americano           blue   3.75
- 3 ESPRESSO BAR Americano           iced   4.25
- 4 ESPRESSO BAR Cappuccino          white  4.25
- 5 ESPRESSO BAR Cappuccino          blue   5   
- 6 ESPRESSO BAR Latte               white  4.25
- 7 ESPRESSO BAR Latte               blue   5   
- 8 ESPRESSO BAR Latte               iced   5.5 
- 9 ESPRESSO BAR House Vanilla Latte white  5   
-10 ESPRESSO BAR House Vanilla Latte blue   5.75
-# ℹ 11 more rows</code></pre>
-</div>
-</div>
-<p>This removes drinks for which there is no within-drink price change to compare, including the Traditional drinks, Dine in Drip Coffee, and Classic Cold Brew.</p>
-<p>This is an example of why the long format is useful: because each row represents an available drink-size combination, the number of rows within a drink tells us directly how many size options are available.</p>
-</section>
-<section id="visualizing-price-changes-by-cup-size" class="level3">
-<h3 class="anchored" data-anchor-id="visualizing-price-changes-by-cup-size">Visualizing Price Changes by Cup Size</h3>
-<p>With the data in long format, cup size can be mapped to the x-axis and price to the y-axis. Observations belonging to the same drink can then be connected to show how its price changes across sizes.</p>
-<div class="cell">
-<details class="code-fold">
-<summary>Code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb15"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(</span>
-<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>  drinks_multiple_sizes,</span>
-<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">aes</span>(</span>
-<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">x =</span> size,</span>
-<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">y =</span> price,</span>
-<span id="cb15-6"><a href="#cb15-6" aria-hidden="true" tabindex="-1"></a>    <span class="at">group =</span> drink</span>
-<span id="cb15-7"><a href="#cb15-7" aria-hidden="true" tabindex="-1"></a>    )</span>
-<span id="cb15-8"><a href="#cb15-8" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">+</span></span>
-<span id="cb15-9"><a href="#cb15-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_line</span>(<span class="at">color =</span> <span class="st">"grey50"</span>) <span class="sc">+</span><span class="fu">geom_point</span>(</span>
-<span id="cb15-10"><a href="#cb15-10" aria-hidden="true" tabindex="-1"></a>    <span class="fu">aes</span>(<span class="at">color =</span> price),</span>
-<span id="cb15-11"><a href="#cb15-11" aria-hidden="true" tabindex="-1"></a>    <span class="at">size =</span> <span class="fl">1.8</span></span>
-<span id="cb15-12"><a href="#cb15-12" aria-hidden="true" tabindex="-1"></a>    ) <span class="sc">+</span></span>
-<span id="cb15-13"><a href="#cb15-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_color_gradient</span>(</span>
-<span id="cb15-14"><a href="#cb15-14" aria-hidden="true" tabindex="-1"></a>    <span class="at">low =</span> <span class="st">"orange"</span>,</span>
-<span id="cb15-15"><a href="#cb15-15" aria-hidden="true" tabindex="-1"></a>    <span class="at">high =</span> <span class="st">"darkred"</span></span>
-<span id="cb15-16"><a href="#cb15-16" aria-hidden="true" tabindex="-1"></a>    ) <span class="sc">+</span></span>
-<span id="cb15-17"><a href="#cb15-17" aria-hidden="true" tabindex="-1"></a>  <span class="fu">facet_wrap</span>(<span class="sc">~</span> drink) <span class="sc">+</span></span>
-<span id="cb15-18"><a href="#cb15-18" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(</span>
-<span id="cb15-19"><a href="#cb15-19" aria-hidden="true" tabindex="-1"></a>    <span class="at">title =</span> <span class="st">"Price Increase by Cup Size"</span>,</span>
-<span id="cb15-20"><a href="#cb15-20" aria-hidden="true" tabindex="-1"></a>    <span class="at">x =</span> <span class="st">"Cup Size"</span>,</span>
-<span id="cb15-21"><a href="#cb15-21" aria-hidden="true" tabindex="-1"></a>    <span class="at">y =</span> <span class="st">"Price in USD"</span>,</span>
-<span id="cb15-22"><a href="#cb15-22" aria-hidden="true" tabindex="-1"></a>    <span class="at">color =</span> <span class="st">"Price in USD"</span></span>
-<span id="cb15-23"><a href="#cb15-23" aria-hidden="true" tabindex="-1"></a>    ) <span class="sc">+</span></span>
-<span id="cb15-24"><a href="#cb15-24" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_minimal</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>drinks_multiple_sizes <span class="ot">&lt;-</span> drinks_tidy <span class="sc">|&gt;</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(drink) <span class="sc">|&gt;</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(<span class="fu">n</span>() <span class="sc">&gt;</span> <span class="dv">1</span>) <span class="sc">|&gt;</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ungroup</span>()</span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>drinks_multiple_sizes <span class="sc">|&gt;</span></span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">count</span>(drink, <span class="at">name =</span> <span class="st">"Available categories"</span>) <span class="sc">|&gt;</span></span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>  knitr<span class="sc">::</span><span class="fu">kable</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output-display">
-<div>
-<figure class="figure">
-<p><img src="index_files/figure-html/unnamed-chunk-10-1.png" class="img-fluid figure-img" width="672"></p>
+<table class="caption-top table table-sm table-striped small">
+<thead>
+<tr class="header">
+<th style="text-align: left;">drink</th>
+<th style="text-align: right;">Available categories</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Americano</td>
+<td style="text-align: right;">3</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Café Au Lait</td>
+<td style="text-align: right;">2</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Cappuccino</td>
+<td style="text-align: right;">2</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Hot Chocolate</td>
+<td style="text-align: right;">2</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">House Vanilla Latte</td>
+<td style="text-align: right;">3</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Latte</td>
+<td style="text-align: right;">3</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Mocha</td>
+<td style="text-align: right;">3</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">To go Drip Coffee</td>
+<td style="text-align: right;">3</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<p>This excludes products for which no within-drink price comparison is possible.</p>
+<p>The long format makes this filtering straightforward because the number of observations per drink corresponds to the number of available serving options.</p>
+<p><br></p>
+</section>
+<section id="visualising-price-differences" class="level3">
+<h3 class="anchored" data-anchor-id="visualising-price-differences">Visualising Price Differences</h3>
+<p>I visualise how prices vary across the available serving categories for each drink.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>  drinks_multiple_sizes,</span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">aes</span>(</span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">x =</span> size,</span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">y =</span> price,</span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>    <span class="at">group =</span> drink</span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>) <span class="sc">+</span></span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_line</span>(</span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a>    <span class="at">colour =</span> <span class="st">"steelblue"</span>,</span>
+<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a>    <span class="at">linewidth =</span> <span class="fl">0.8</span></span>
+<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">+</span></span>
+<span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(</span>
+<span id="cb4-14"><a href="#cb4-14" aria-hidden="true" tabindex="-1"></a>    <span class="at">colour =</span> <span class="st">"steelblue"</span>,</span>
+<span id="cb4-15"><a href="#cb4-15" aria-hidden="true" tabindex="-1"></a>    <span class="at">size =</span> <span class="dv">2</span></span>
+<span id="cb4-16"><a href="#cb4-16" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">+</span></span>
+<span id="cb4-17"><a href="#cb4-17" aria-hidden="true" tabindex="-1"></a>  <span class="fu">facet_wrap</span>(<span class="sc">~</span> drink) <span class="sc">+</span></span>
+<span id="cb4-18"><a href="#cb4-18" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(</span>
+<span id="cb4-19"><a href="#cb4-19" aria-hidden="true" tabindex="-1"></a>    <span class="at">x =</span> <span class="st">"Serving category"</span>,</span>
+<span id="cb4-20"><a href="#cb4-20" aria-hidden="true" tabindex="-1"></a>    <span class="at">y =</span> <span class="st">"Price (USD)"</span></span>
+<span id="cb4-21"><a href="#cb4-21" aria-hidden="true" tabindex="-1"></a>  )</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display">
+<div id="fig-coffee-prices" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-coffee-prices-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="index_files/figure-html/fig-coffee-prices-1.png" class="img-fluid figure-img" width="672">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-coffee-prices-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;1: Prices across available serving categories for individual coffee products
+</figcaption>
 </figure>
 </div>
 </div>
 </div>
-<p>Faceting the visualization gives every drink its own panel. This is helpful because several drinks have identical or very similar prices, which would cause their lines to overlap if they were all drawn in a single plot.</p>
-</section>
-<section id="interpreting-the-price-patterns" class="level3">
-<h3 class="anchored" data-anchor-id="interpreting-the-price-patterns">Interpreting the Price Patterns</h3>
-<p>The visualization reveals that the relationship between cup size and price is not identical for every drink.</p>
-<p>For Americano and To Go Drip Coffee, prices increase consistently from white to blue to iced. Drinks such as Cappuccino, Café Au Lait, and Hot Chocolate only have two of the three sizes represented, so their price differences can only be compared between the available options.</p>
-<p>For Latte, House Vanilla Latte, and Mocha, the increase from white to blue is larger than the increase from blue to iced. These drinks are also among the more expensive products represented in the data.</p>
-<p>This pattern could make the final upgrade from blue to iced appear relatively inexpensive compared with the previous increase (decoy-effect). However, the menu data alone is not sufficient to establish whether this reflects an intentional pricing strategy or whether the largest size actually provides better value.</p>
+<p>The visualisation shows that price differences between serving categories vary across products.</p>
+<p>For example, some drinks exhibit relatively consistent price increases, while others have smaller differences between their final two available serving options.</p>
+<p>However, these patterns alone do not establish the pricing strategy behind the menu. Without information about serving volumes, ingredient costs, or consumer choices, the analysis cannot determine whether a particular option provides better value.</p>
+<p><br></p>
 </section>
 <section id="conclusion" class="level3">
 <h3 class="anchored" data-anchor-id="conclusion">Conclusion</h3>
-<p>This project demonstrates how information that was never originally created as a dataset can be transformed into an analysis-ready form.</p>
-<p>More broadly, the project demonstrates that data analysis often begins before any statistical calculation takes place. Decisions about what an observation represents, how variables are encoded, and how information is structured determine what can later be analyzed.</p>
-<p>By converting the physical menu into a tidy dataset, information designed primarily for customers becomes structured data that can be grouped, compared, visualized, and analyzed in R.</p>
+<p>This project demonstrates how visually organised information can be translated into a structured dataset suitable for analysis.</p>
+<p>The central methodological step is defining the unit of observation and representing information consistently. By transforming the menu into tidy data, product characteristics and prices become easier to filter, compare, and visualise.</p>
+<p><strong>Skills demonstrated:</strong> Data modelling · Manual data transcription · Wide-to-long transformation · Missing-value handling · Factor ordering · Data visualisation</p>
 
 
 </section>
@@ -624,7 +809,7 @@ $ price    &lt;dbl&gt; 2.95, 3.50, 3.25, 3.75, 4.25, 4.25, 5.00, 4.25, 5.00, 5.5
     }
       var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
       var mailtoRegex = new RegExp(/^mailto:/);
-        var filterRegex = new RegExp('/' + window.location.host + '/');
+        var filterRegex = new RegExp("https:\/\/chris-geist\.github\.io\/");
       var isInternal = (href) => {
           return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
       }
@@ -961,7 +1146,7 @@ $ price    &lt;dbl&gt; 2.95, 3.50, 3.25, 3.75, 4.25, 4.25, 5.00, 4.25, 5.00, 5.5
       &nbsp;
     </div>
     <div class="nav-footer-right">
-<p>This page is built with <a href="https://quarto.org/">Quarto</a>.</p>
+<p>This page is built with Quarto.</p>
 </div>
   </div>
 </footer>

@@ -1,39 +1,31 @@
 [
   {
-    "listing": "/blog.html",
-    "items": [
-      "/blog/post-with-code/index.html",
-      "/blog/welcome/index.html"
-    ]
-  },
-  {
-    "listing": "/talks/index.html",
-    "items": [
-      "/talks/talk_1/index.html",
-      "/talks/talk_2/index.html"
-    ]
-  },
-  {
     "listing": "/projects/index.html",
     "items": [
-      "/projects/project_1/index.html",
-      "/projects/project_5/index.html",
+      "/projects/project_bachelor_thesis/index.html",
+      "/projects/project_proposal/index.html",
+      "/projects/project_causal_inference/index.html",
       "/projects/project_4/index.html",
+      "/projects/project_regression_1/index.html",
       "/projects/project_3/index.html",
       "/projects/project_2/index.html",
+      "/projects/project_regression_3/index.html",
+      "/projects/project_regression_2/index.html",
+      "/projects/pkg_8/index.html",
       "/projects/pkg_2/index.html",
       "/projects/pkg_5/index.html",
       "/projects/pkg_6/index.html",
+      "/projects/pkg_11/index.html",
+      "/projects/pkg_10/index.html",
+      "/projects/pkg_9/index.html",
       "/projects/pkg_4/index.html",
+      "/projects/pkg_7/index.html",
       "/projects/pkg_3/index.html",
       "/projects/pkg_1/index.html"
     ]
   },
   {
-    "listing": "/cv/index.html",
-    "items": [
-      "/cv/talk_1/index.html",
-      "/cv/talk_2/index.html"
-    ]
+    "listing": "/blog.html",
+    "items": []
   }
 ]

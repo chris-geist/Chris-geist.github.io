@@ -1,0 +1,465 @@
+---
+title: "Interaction Effects, Nonlinear Relationships, and Logistic Regression"
+author: "Christian Geist"
+categories: [R, statistics, regression, data analysis]
+description: "Analysing gender differences in labour market outcomes using interaction models, nonlinear regression, logistic regression, and marginal effects."
+image: "image.jpg"
+format:
+  html:
+    toc: true
+    code-fold: true
+    theme: cosmo
+execute:
+  warning: false
+  message: false
+---
+
+### Project Overview
+
+Developed as part of the *Statistics and Data Science II* course at Linköping University, this project examines the relationship between parenthood and labour market outcomes using data from the **2025 Current Population Survey (CPS)**.
+
+The analysis investigates how the number and age of children are associated with weekly working hours and employment participation, whether these relationships differ between women and men, and how working hours vary across the life course.
+
+The project demonstrates the application of interaction models, nonlinear regression, logistic regression, and marginal effects to interpret heterogeneous associations in observational data.
+
+<br>
+
+### Data Preparation
+
+The analysis uses CPS data containing information on working hours, employment status, age, education, marital status, and household composition.
+
+After standardising variable names and removing incomplete observations, I construct two analytical samples:
+
+- **Parents aged 25–54:** Individuals with at least one child under 18 living in their household.
+- **All individuals aged 25–54:** Used to examine employment participation, including people without children.
+
+```{r}
+#| label: setup
+#| include: false
+
+library(tidyverse)
+library(janitor)
+library(modelsummary)
+library(knitr)
+library(marginaleffects)
+
+theme_set(theme_minimal(base_size = 11))
+
+cps <- read.csv("cps_2025.csv") |>
+  clean_names() |>
+  drop_na()
+
+cps_aged <- cps |>
+  filter(age >= 25, age <= 54)
+
+cps_f <- cps_aged |>
+  filter(children > 0)
+```
+
+<br>
+
+### Parenthood and Weekly Working Hours
+
+I begin by estimating an OLS regression predicting weekly working hours from the number of children and sex.
+
+The initial model assumes that the association between the number of children and working hours is identical for women and men, while allowing their average working hours to differ.
+
+To examine whether this assumption is reasonable, I compare the pooled model with separate regressions for women and men.
+
+```{r}
+#| label: tbl-stratified
+#| tbl-cap: "OLS regressions predicting weekly working hours among parents aged 25–54"
+
+m1 <- lm(
+  hours ~ children + sex,
+  data = cps_f
+)
+
+m1_man <- lm(
+  hours ~ children,
+  data = filter(cps_f, sex == "Man")
+)
+
+m1_woman <- lm(
+  hours ~ children,
+  data = filter(cps_f, sex == "Woman")
+)
+
+modelsummary(
+  list(
+    "Pooled" = m1,
+    "Men" = m1_man,
+    "Women" = m1_woman
+  ),
+  statistic = "std.error",
+  gof_map = c("nobs", "r.squared"),
+  output = "markdown"
+)
+```
+
+The stratified models reveal substantially different associations:
+
+- **Men:** Each additional child is associated with approximately 0.98 more weekly working hours.
+- **Women:** Each additional child is associated with approximately 2.81 fewer weekly working hours.
+
+The pooled model obscures these opposing relationships by estimating a single slope across both groups.
+
+This motivates an interaction model that formally tests whether the association between parenthood and working hours differs by sex.
+
+<br>
+
+### Modelling Interaction Effects
+
+To investigate heterogeneous associations within a single model, I introduce an interaction between the number of children and sex.
+
+The model can be expressed as:
+
+$$
+\widehat{\text{Hours}} =
+\beta_0 +
+\beta_1 \text{Children} +
+\beta_2 \text{Woman} +
+\beta_3 (\text{Children} \times \text{Woman})
+$$
+
+The interaction coefficient, $\beta_3$, represents the difference between women's and men's estimated slopes.
+
+```{r}
+#| label: tbl-interaction
+#| tbl-cap: "Comparison of OLS models with and without an interaction term"
+
+m2 <- lm(
+  hours ~ children * sex,
+  data = cps_f
+)
+
+modelsummary(
+  list(
+    "Main effects" = m1,
+    "Interaction model" = m2
+  ),
+  statistic = "std.error",
+  gof_map = c("nobs", "r.squared"),
+  output = "markdown"
+)
+```
+
+The interaction coefficient is approximately **-3.79** (SE = 0.62), indicating that the association between an additional child and weekly working hours is 3.79 hours more negative for women than for men.
+
+For women, the estimated slope is:
+
+$$
+0.98 - 3.79 = -2.81
+$$
+
+The interaction model therefore reproduces the group-specific slopes while allowing their difference to be evaluated statistically.
+
+<br>
+
+### Visualising Interaction Effects
+
+Regression coefficients alone can make interaction effects difficult to interpret.
+
+I therefore use model-based predictions to visualise how expected working hours vary with the number of children for women and men.
+
+```{r}
+#| label: fig-interaction
+#| fig-cap: "Predicted weekly working hours by number of children and sex, with 95% confidence intervals"
+
+plot_predictions(
+  m2,
+  condition = c("children", "sex")
+) +
+  labs(
+    x = "Number of children",
+    y = "Predicted weekly hours worked",
+    colour = "Sex",
+    fill = "Sex"
+  )
+```
+
+The figure illustrates two contrasting patterns: predicted working hours increase slightly with additional children among fathers but decrease substantially among mothers.
+
+For parents with two children, the model predicts approximately **40.9 weekly hours for men** and **28.5 hours for women**.
+
+These results demonstrate how interaction models can uncover differences that would remain hidden in a pooled regression without interaction terms.
+
+<br>
+
+### Nonlinear Relationships Across the Life Course
+
+The relationship between age and working hours may not be adequately represented by a straight line.
+
+Working hours can increase during early adulthood, stabilise during middle age, and decline as individuals approach retirement.
+
+To account for this possibility, I compare a linear age specification with a quadratic model.
+
+```{r}
+#| label: tbl-age-models
+#| tbl-cap: "Linear and quadratic regression models predicting weekly working hours"
+
+m3 <- lm(
+  hours ~ age,
+  data = cps
+)
+
+m4 <- lm(
+  hours ~ age + I(age^2),
+  data = cps
+)
+
+modelsummary(
+  list(
+    "Linear" = m3,
+    "Quadratic" = m4
+  ),
+  statistic = "std.error",
+  gof_map = c("nobs", "r.squared", "adj.r.squared"),
+  output = "markdown"
+)
+```
+
+The quadratic specification allows the marginal association between age and working hours to change across the age distribution.
+
+```{r}
+#| label: fig-age
+#| fig-cap: "Predicted weekly working hours across age using a quadratic regression model"
+
+plot_predictions(
+  m4,
+  condition = "age"
+) +
+  labs(
+    x = "Age",
+    y = "Predicted weekly hours worked"
+  )
+```
+
+The resulting relationship follows an inverted U-shaped pattern, with predicted working hours increasing during early adulthood and declining at older ages.
+
+However, the quadratic model can also produce implausible predictions at the extremes of the age distribution. For example, the original analysis predicted negative weekly working hours at age 79.
+
+This illustrates why **a model that captures nonlinear patterns can still be unsuitable for extrapolation beyond the range where it provides realistic predictions**.
+
+<br>
+
+### Employment Participation and Sample Selection
+
+Weekly working hours reflect two related but distinct outcomes:
+
+1. Whether someone worked at all.
+2. How many hours they worked if employed.
+
+To investigate this distinction, I compare the interaction model estimated among all parents with the same model restricted to parents who worked.
+
+```{r}
+#| label: tbl-employed
+#| tbl-cap: "Interaction models comparing all parents with those who worked"
+
+m5 <- lm(
+  hours ~ children * sex,
+  data = filter(cps_f, worked == 1)
+)
+
+modelsummary(
+  list(
+    "All parents" = m2,
+    "Worked in 2024" = m5
+  ),
+  statistic = "std.error",
+  gof_map = c("nobs", "r.squared"),
+  output = "markdown"
+)
+```
+
+The interaction coefficient becomes less negative when restricting the sample to parents who worked, changing from approximately **-3.79 to -2.17**.
+
+This suggests that gender differences in the relationship between parenthood and working hours reflect both employment participation and differences in hours among those who worked.
+
+However, restricting the sample to employed individuals also changes the population being analysed. The comparison is therefore descriptive rather than a causal decomposition.
+
+<br>
+
+### Modelling Employment as a Binary Outcome
+
+Next, I examine whether individuals worked at all during the previous year.
+
+Because employment status is binary, I first estimate a linear probability model (LPM).
+
+```{r}
+#| label: tbl-lpm
+#| tbl-cap: "Linear probability model predicting whether individuals worked"
+
+m6 <- lm(
+  worked ~ children * sex,
+  data = cps_aged
+)
+
+modelsummary(
+  list("Linear probability model" = m6),
+  statistic = "std.error",
+  gof_map = c("nobs", "r.squared"),
+  output = "markdown"
+)
+```
+
+The linear probability model allows coefficients to be interpreted as percentage-point changes in predicted probability.
+
+However, its linear functional form does not constrain predictions to the interval between zero and one.
+
+```{r}
+#| label: tbl-lpm-limits
+#| tbl-cap: "Predicted probabilities outside the valid probability range"
+
+lpm_predictions <- predict(m6)
+
+tibble(
+  `Predictions below 0` = sum(lpm_predictions < 0),
+  `Predictions above 1` = sum(lpm_predictions > 1)
+) |>
+  knitr::kable()
+```
+
+The original analysis identified **89 observations with predicted probabilities above 1**, illustrating a fundamental limitation of the linear probability model.
+
+This motivates the use of logistic regression, which constrains predicted probabilities to the interval between zero and one.
+
+<br>
+
+### Logistic Regression and the Age of Children
+
+To investigate whether employment participation among women differs according to their children's ages, I estimate a logistic regression model.
+
+The model distinguishes between:
+
+- Children younger than six years.
+- Children aged six to seventeen years.
+
+It additionally controls for age, years of education, and marital status.
+
+```{r}
+#| label: tbl-logistic
+#| tbl-cap: "Logistic regression predicting employment participation among women aged 25–54"
+
+cps_aged <- cps_aged |>
+  mutate(
+    children_6to17 = children - children_under6
+  )
+
+m7 <- glm(
+  worked ~ children_under6 +
+    children_6to17 +
+    age +
+    educ_years +
+    married,
+  data = filter(cps_aged, sex == "Woman"),
+  family = binomial
+)
+
+modelsummary(
+  list("Logistic regression" = m7),
+  statistic = "std.error",
+  gof_map = c("nobs"),
+  output = "markdown"
+)
+```
+
+Holding the other predictors constant, each additional child under six is associated with lower odds of having worked.
+
+The estimated coefficient of approximately **-0.25** corresponds to an odds ratio of:
+
+$$
+e^{-0.25} \approx 0.78
+$$
+
+This indicates approximately **22% lower odds of employment** for each additional child under six, conditional on the included covariates.
+
+In contrast, the number of children aged six to seventeen shows little association with employment participation in the estimated model.
+
+<br>
+
+### Predicted Probabilities and Marginal Effects
+
+Logistic regression coefficients are expressed in log-odds, which are often difficult to interpret substantively.
+
+I therefore calculate predicted probabilities for women with otherwise identical characteristics but different numbers of children under six.
+
+The hypothetical individuals are:
+
+- 32 years old.
+- Married.
+- Have 14 years of education.
+- Have one child aged 6–17.
+- Have zero, one, or two children under six.
+
+```{r}
+#| label: tbl-predictions
+#| tbl-cap: "Predicted employment probabilities by number of children under six, with 95% confidence intervals"
+
+preds <- predictions(
+  m7,
+  newdata = data.frame(
+    children_under6 = c(0, 1, 2),
+    children_6to17 = 1,
+    age = 32,
+    educ_years = 14,
+    married = 1
+  )
+)
+
+preds |>
+  select(
+    children_under6,
+    estimate,
+    conf.low,
+    conf.high
+  ) |>
+  knitr::kable(
+    digits = 2,
+    col.names = c(
+      "Children under 6",
+      "Predicted probability",
+      "95% CI lower",
+      "95% CI upper"
+    )
+  )
+```
+
+The predicted probability of having worked decreases from approximately **78% for women without children under six** to **68% for women with two children under six**.
+
+To summarise the association across the observed sample, I also calculate the average marginal effect (AME).
+
+```{r}
+#| label: tbl-marginal-effects
+#| tbl-cap: "Average marginal effect of an additional child under six on employment probability"
+
+avg_slopes(
+  m7,
+  variables = "children_under6"
+) |>
+  select(
+    term,
+    estimate,
+    std.error,
+    conf.low,
+    conf.high,
+    p.value
+  ) |>
+  knitr::kable(digits = 3)
+```
+
+The estimated average marginal effect is approximately **-0.045**, indicating that an additional child under six is associated with an average decrease of 4.5 percentage points in the predicted probability of having worked.
+
+Marginal effects provide a more intuitive interpretation than log-odds because they express model estimates directly on the probability scale.
+
+<br>
+
+### Conclusion
+
+This project demonstrates how regression models can be adapted to different analytical questions and outcome structures.
+
+Interaction models reveal heterogeneous associations that pooled models may conceal, while quadratic specifications allow relationships to vary across continuous predictors. Logistic regression provides a more appropriate framework for modelling binary outcomes, and marginal effects translate model estimates into interpretable changes in predicted probabilities.
+
+Substantively, the analysis highlights pronounced gender differences in the association between parenthood and labour market participation. However, the observational nature of the data means that these relationships should not be interpreted as causal effects.
+
+**Skills demonstrated:** Interaction modelling · Stratified regression · Nonlinear regression · Linear probability models · Logistic regression · Predicted probabilities · Average marginal effects · Statistical interpretation

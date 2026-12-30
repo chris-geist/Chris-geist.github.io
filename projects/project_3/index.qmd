@@ -1,293 +1,294 @@
 ---
 title: "Exploring the Association Between Working Hours and Income in R"
 author: "Christian Geist"
-categories: [code, exploratory data analysis, regression]
+categories: [R, exploratory data analysis, regression]
+description: "Investigating the relationship between working hours and annual income using exploratory analysis, logarithmic transformations, and linear regression."
 image: "image.jpg"
 format:
   html:
     toc: true
     code-fold: true
     theme: cosmo
+execute:
+  warning: false
+  message: false
 ---
 
 ### Project Overview
 
-Does working more hours per week tend to be associated with a higher annual income? In this project, I explore this question using survey data from the 2012 American Community Survey (ACS).
+This project examines whether weekly working hours are associated with annual income using a sample of 2,000 respondents from the **2012 American Community Survey (ACS)**.
 
-The analysis focuses on two variables: respondents' annual income and their usual hours worked per week. Each respondent represents one observation.
+The analysis demonstrates how exploratory data analysis can inform statistical modelling decisions. I first inspect the distributions of income and working hours, then use a logarithmic transformation to address the strong right skew of income.
 
-Before examining their association, I first explore the distributions of both variables and check for missing values, skewness, and unusual observations. I then use a logarithmic transformation to make the strongly skewed income distribution easier to visualize and model.
+Finally, I compare a flexible visual trend with a linear regression model to estimate and interpret the association between working hours and income.
 
-Finally, I compare a flexible visual trend with a linear regression model to investigate whether working hours are associated with income and how that relationship should be interpreted.
+<br>
 
+### Data Preparation
 
-### Packages
+The analysis focuses on two variables:
 
-```{r echo=TRUE, eval=FALSE}
-library(tidyverse)
-```
-
-```{r include=FALSE}
-library(tidyverse)
-```
-
-
-### Loading the Data
-
-The data is a sample of 2,000 respondents from the 2012 American Community Survey.
+- `income`: Annual income in USD.
+- `hrs_work`: Usual weekly working hours.
 
 ```{r}
+#| label: setup
+#| include: false
+
+library(tidyverse)
+library(modelsummary)
+library(knitr)
+
+theme_set(theme_minimal(base_size = 11))
+
 acs12 <- read.csv("acs12.csv")
 ```
 
-For this project, I focus on two continuous numeric variables:
-
-- `income`: annual income in USD
-- `hrs_work`: hours worked per week
+Before modelling, I inspect missing observations and descriptive statistics.
 
 ```{r}
-glimpse(acs12)
+#| label: tbl-descriptive
+#| tbl-cap: "Descriptive statistics for income and weekly working hours"
+
+acs12 |>
+  select(income, hrs_work) |>
+  pivot_longer(
+    everything(),
+    names_to = "Variable",
+    values_to = "Value"
+  ) |>
+  group_by(Variable) |>
+  summarise(
+    N = sum(!is.na(Value)),
+    Missing = sum(is.na(Value)),
+    Mean = mean(Value, na.rm = TRUE),
+    Median = median(Value, na.rm = TRUE),
+    SD = sd(Value, na.rm = TRUE),
+    Min = min(Value, na.rm = TRUE),
+    Max = max(Value, na.rm = TRUE),
+    .groups = "drop"
+  ) |>
+  knitr::kable(digits = 1)
 ```
 
+The descriptive statistics reveal substantial differences in the distributions of the two variables.
 
-### Exploring Income
+Income is strongly right-skewed, with a small number of high-income observations increasing the mean relative to the median.
 
-Before looking at the relationship between the variables, I first inspect income on its own.
+Working hours are more concentrated around conventional full-time schedules, although some respondents report considerably longer working weeks.
+
+Missing observations also reduce the number of respondents available for analysing the relationship between the variables.
+
+<br>
+
+### Exploring the Distributions
+
+I visualise both variables before investigating their association.
 
 ```{r}
-summary(acs12$income)
-```
+#| label: fig-income-distribution
+#| fig-cap: "Distribution of annual income in the ACS sample"
 
-Annual income ranges from 0 USD to 450,000 USD. The median income is 3,000 USD, while the mean is considerably higher at approximately 23,600 USD.
-
-The large difference between the mean and median suggests that the income distribution is strongly right-skewed. Most observations are concentrated toward the lower end of the distribution, while a relatively small number of high incomes extend far into the upper range and pull the mean upward.
-
-There are also 377 missing observations for income.
-
-```{r}
 ggplot(
   acs12,
   aes(x = income)
-  ) +
+) +
   geom_histogram(
     bins = 40,
-    fill = "skyblue3",
-    color = "white"
-    ) +
+    fill = "steelblue",
+    colour = "white"
+  ) +
   labs(
-    title = "Distribution of Annual Income",
-    x = "Annual Income in USD",
-    y = "Count"
-    ) +
-  theme_minimal()
+    x = "Annual income (USD)",
+    y = "Number of respondents"
+  )
 ```
 
-The histogram makes the strong right skew visible. Because a small number of respondents report substantially higher incomes than the rest of the sample, differences among the more common income values are difficult to see on the original scale.
+The income distribution is highly concentrated toward lower values, with a long right tail.
 
-
-### Exploring Hours Worked
-
-I follow the same process for weekly working hours.
+This makes the original income scale difficult to use for visualising differences among the majority of respondents.
 
 ```{r}
-summary(acs12$hrs_work)
-```
+#| label: fig-hours-distribution
+#| fig-cap: "Distribution of usual weekly working hours"
 
-Hours worked range from 1 to 99 hours per week, with a mean of approximately 38 hours and a median of 40 hours.
-
-There are 1,041 missing observations for working hours, meaning that substantially fewer respondents can contribute to an analysis involving this variable.
-
-```{r}
 ggplot(
   acs12,
   aes(x = hrs_work)
-  ) +
+) +
   geom_histogram(
     bins = 20,
-    fill = "skyblue3",
-    color = "white"
-    ) +
-  labs(
-    title = "Distribution of Weekly Working Hours",
-    x = "Hours Worked per Week",
-    y = "Count"
-    ) +
-  theme_minimal()
-```
-
-Most observations are concentrated around common full-time working schedules, particularly around 40 hours per week. Some respondents report considerably longer working weeks, giving the distribution a tail toward higher values.
-
-Unlike the income distribution, however, the working-hours distribution does not require a transformation before examining its relationship with income.
-
-
-### Comparing Working Hours and Income
-
-I now combine both variables in a scatter plot to examine their association.
-
-A problem becomes apparent when plotting income directly. Since the income distribution is heavily right-skewed, the small number of very high values compresses most observations toward the bottom of the graph.
-
-Instead, I display income on a logarithmic base-10 scale.
-
-```{r}
-ggplot(
-  acs12 |>
-    filter(income > 0),
-  aes(
-    x = hrs_work,
-    y = income
-    )
+    fill = "steelblue",
+    colour = "white"
   ) +
-  geom_point(
-    alpha = 0.3,
-    color = "slategrey"
-    ) +
-  scale_y_log10() +
   labs(
-    title = "Working Hours and Annual Income",
-    x = "Hours Worked per Week",
-    y = "Annual Income in USD (log scale)"
-    ) +
-  theme_minimal()
+    x = "Hours worked per week",
+    y = "Number of respondents"
+  )
 ```
 
-The logarithmic scale spreads out observations at the lower end of the income distribution while compressing the very high incomes. This makes the overall relationship easier to inspect without deleting high-income observations simply because they are extreme.
+Weekly working hours cluster around common full-time schedules, particularly approximately 40 hours per week.
 
-Because zero cannot be represented on a logarithmic scale, observations with an income of zero are excluded from this visualization.
+<br>
 
+### Exploring the Relationship
 
-### Looking for a Non-Linear Pattern
+To examine the association between working hours and income, I first create a scatterplot.
 
-Rather than immediately assuming that the relationship is linear, I first add a LOESS smoother. This allows the pattern in the data to determine the shape of the fitted curve more flexibly.
+Because income is strongly skewed, I display it on a logarithmic scale. This compresses extreme values while making differences among lower incomes easier to observe.
 
-```{r}
-ggplot(
-  acs12 |>
-    filter(income > 0),
-  aes(
-    x = hrs_work,
-    y = income
-    )
-  ) +
-  geom_point(
-    alpha = 0.3,
-    color = "slategrey"
-    ) +
-  scale_y_log10() +
-  geom_smooth(
-    method = "loess",
-    se = TRUE,
-    color = "skyblue4"
-    ) +
-  labs(
-    title = "Association Between Hours Worked and Income",
-    x = "Hours Worked per Week",
-    y = "Annual Income in USD (log scale)"
-    ) +
-  theme_minimal()
-```
-
-The smoother suggests a generally positive relationship over much of the observed range: respondents working more hours per week tend to report higher incomes.
-
-However, the curve also shows why it is useful to explore the data before fitting a regression model. The association does not necessarily continue at the same rate throughout the entire range of working hours, particularly where observations become less common.
-
-The visualization therefore provides a useful description of the pattern, but it does not by itself establish the size or statistical significance of the association.
-
-
-### Preparing Income for Regression
-
-The log scale used in the visualization changes how income is displayed, but it does not change the underlying values stored in `acs12`.
-
-For the regression analysis, I therefore explicitly create a log-transformed income variable.
+I also add a LOESS smoother to explore the relationship without imposing a linear functional form.
 
 ```{r}
+#| label: fig-income-loess
+#| fig-cap: "Association between weekly working hours and annual income, with a LOESS smoother"
+
 acs_analysis <- acs12 |>
   filter(
     income > 0,
     !is.na(hrs_work)
-    ) |>
+  ) |>
   mutate(
     log_income = log10(income)
-    )
-```
+  )
 
-This also defines the observations used in the model. Respondents with missing working hours cannot contribute to an analysis of the relationship, while income values of zero cannot be log-transformed.
-
-```{r}
-glimpse(acs_analysis)
-```
-
-
-### Estimating a Linear Regression Model
-
-After visually exploring the relationship, I use a linear regression model to estimate the association between weekly working hours and log-transformed income.
-
-```{r}
-income_model <- lm(
-  log_income ~ hrs_work,
-  data = acs_analysis
-)
-
-summary(income_model)
-```
-
-The model estimates how much log-transformed income changes, on average, for a one-hour increase in weekly working hours.
-
-I use the regression as a description of the association between the two variables. Since the ACS data is observational, the model does not demonstrate that working additional hours itself causes income to increase.
-
-
-### Visualizing the Linear Relationship
-
-The fitted regression line can also be added to the observations to compare the linear model with the pattern seen earlier.
-
-```{r}
 ggplot(
   acs_analysis,
   aes(
     x = hrs_work,
     y = income
-    )
-  ) +
+  )
+) +
   geom_point(
     alpha = 0.3,
-    color = "slategrey"
-    ) +
+    colour = "slategrey"
+  ) +
+  geom_smooth(
+    method = "loess",
+    se = TRUE,
+    colour = "steelblue"
+  ) +
+  scale_y_log10() +
+  labs(
+    x = "Weekly working hours",
+    y = "Annual income (USD, log scale)"
+  )
+```
+
+The smoother suggests a generally positive association between working hours and income, although the relationship may not be constant across the full range of working hours.
+
+This exploratory step helps assess whether a linear regression is a reasonable initial approximation.
+
+<br>
+
+### Linear Regression with Log-Transformed Income
+
+To estimate the association statistically, I fit an ordinary least squares regression model.
+
+The outcome is the base-10 logarithm of annual income:
+
+$$
+\log_{10}(\text{Income}_i)
+=
+\beta_0 +
+\beta_1 \text{Hours Worked}_i +
+\varepsilon_i
+$$
+
+The logarithmic transformation reduces the influence of extreme income values and allows the coefficient to be interpreted in relative rather than absolute terms.
+
+```{r}
+#| label: tbl-income-regression
+#| tbl-cap: "OLS regression predicting log-transformed annual income"
+
+income_model <- lm(
+  log_income ~ hrs_work,
+  data = acs_analysis
+)
+
+modelsummary(
+  list("Log Annual Income" = income_model),
+  statistic = "std.error",
+  gof_map = c("nobs", "r.squared"),
+  output = "markdown"
+)
+```
+
+Because the outcome is log-transformed, the coefficient for working hours does not represent a dollar increase in income.
+
+Instead, it can be converted into an estimated percentage difference in income associated with one additional weekly working hour.
+
+```{r}
+#| label: tbl-income-interpretation
+#| tbl-cap: "Percentage difference in predicted income associated with one additional weekly working hour"
+
+beta <- coef(income_model)[["hrs_work"]]
+
+percent_change <- (10^beta - 1) * 100
+
+tibble(
+  `Additional weekly hours` = 1,
+  `Estimated income difference (%)` = percent_change
+) |>
+  knitr::kable(digits = 2)
+```
+
+The transformed coefficient describes the model-implied percentage difference in income for a one-hour difference in weekly working time.
+
+This interpretation applies to the model's predicted geometric mean income, rather than necessarily the arithmetic mean.
+
+<br>
+
+### Visualising the Linear Model
+
+I compare the fitted linear relationship with the observed data.
+
+```{r}
+#| label: fig-income-regression
+#| fig-cap: "Linear association between weekly working hours and annual income"
+
+ggplot(
+  acs_analysis,
+  aes(
+    x = hrs_work,
+    y = income
+  )
+) +
+  geom_point(
+    alpha = 0.3,
+    colour = "slategrey"
+  ) +
+  geom_smooth(
+    method = "lm",
+    se = TRUE,
+    colour = "steelblue"
+  ) +
   scale_y_log10(
     labels = scales::label_number(
       scale = 1 / 1000,
       suffix = "K"
-      )
-    ) +
-  geom_smooth(
-    method = "lm",
-    se = TRUE,
-    color = "skyblue4"
-    ) +
+    )
+  ) +
   labs(
-    title = "Linear Association Between Working Hours and Income",
-    x = "Hours Worked per Week",
-    y = "Annual Income in USD"
-    ) +
-  theme_minimal()
+    x = "Weekly working hours",
+    y = "Annual income (USD)"
+  )
 ```
 
-The regression output provides several pieces of information that are useful for understanding the relationship. In particular, I focus on the coefficient for `hrs_work`, its p-value, and the proportion of variation explained by the model.
+The regression identifies a positive association between working hours and annual income.
 
-### Interpreting the Regression Results
+However, substantial variation remains among respondents working similar hours. Working time alone therefore provides an incomplete explanation of income differences.
 
-The coefficient for `hrs_work` is positive, indicating that respondents who work more hours per week tend to have higher annual incomes on average.
+Factors such as education, occupation, age, and employment type may contribute to this variation but are not included in the model.
 
-Because the outcome variable is `log10(income)` rather than income in USD, the coefficient represents the expected change in **log-transformed income** associated with one additional hour of work per week. It should therefore not be interpreted directly as a dollar increase in income.
+<br>
 
-The p-value associated with `hrs_work` indicates whether the observed association provides evidence against a null hypothesis of no linear relationship between working hours and log income. In this model, the association is highly statistically significant (`p < 0.001`).
+### Conclusion
 
-However, statistical significance does not tell us how well working hours explain differences in income between respondents. For this, the model's \(R^2\) is also important. The \(R^2\) represents the proportion of variation in log income that can be accounted for by differences in weekly working hours within this simple model.
+This project demonstrates how exploratory data analysis can guide statistical modelling decisions.
 
-```{r}
-confint(income_model)
-```
+The income distribution motivates a logarithmic transformation, while the comparison between LOESS and linear regression illustrates the importance of examining functional form before interpreting model estimates.
 
-The confidence interval for the `hrs_work` coefficient provides a range of plausible values for the estimated association. Because the interval does not include zero, it is consistent with the statistically significant positive association shown by the regression output.
+The analysis identifies a positive association between weekly working hours and annual income. However, because the ACS data are observational and the model includes only one explanatory variable, the relationship should not be interpreted causally.
 
-Taken together, the model provides evidence of a positive association between hours worked and income. However, the substantial variation in income among respondents working similar hours also shows that working hours alone do not explain individual differences in income particularly well.
-
-Finally, this relationship should not be interpreted causally. The ACS data is observational, and the model does not account for other factors that may be related to both working hours and income, such as occupation, education, age, or employment type.
+**Skills demonstrated:** Exploratory data analysis · Distribution assessment · Logarithmic transformations · LOESS smoothing · OLS regression · Coefficient interpretation · Data visualisation

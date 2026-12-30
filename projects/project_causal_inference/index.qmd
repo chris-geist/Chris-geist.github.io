@@ -1,0 +1,544 @@
+---
+title: "Causal Inference: Randomisation, Confounding, and Difference-in-Differences"
+author: "Christian Geist"
+categories: [R, statistics, causal inference, policy evaluation]
+description: "Exploring causal identification through simulated experiments and a difference-in-differences analysis of the US Earned Income Tax Credit expansion."
+image: "image.jpg"
+format:
+  html:
+    toc: true
+    code-fold: true
+    theme: cosmo
+execute:
+  warning: false
+  message: false
+---
+
+### Project Overview
+
+Developed as part of the *Statistics and Data Science II* course at Linköping University, this project explores how causal effects can be distinguished from statistical associations.
+
+The analysis combines two approaches:
+
+1. **Simulated data and randomised experiments:** Demonstrating how confounding produces biased estimates and how random treatment assignment can address this problem.
+2. **Difference-in-differences (DiD):** Evaluating changes in employment following the 1993 expansion of the US Earned Income Tax Credit (EITC).
+
+Together, these exercises illustrate how research design and identifying assumptions determine whether statistical estimates can be interpreted causally.
+
+<br>
+
+### Simulating an Observational Dataset
+
+I first simulate a population of 10,000 individuals to investigate the relationship between participation in a training course and subsequent earnings.
+
+The data-generating process includes:
+
+- **Motivation:** An individual characteristic influencing educational attainment, course participation, and earnings.
+- **University degree:** Influences both course participation and earnings.
+- **Course participation:** The treatment of interest.
+- **Earnings:** The outcome variable.
+
+The true causal effect of course participation is deliberately set to **2,000 SEK in additional monthly earnings**.
+
+This known effect provides a benchmark against which observational and experimental estimates can be evaluated.
+
+```{r}
+#| label: setup
+#| include: false
+
+library(tidyverse)
+library(janitor)
+library(modelsummary)
+library(knitr)
+
+theme_set(theme_minimal(base_size = 11))
+
+set.seed(2026)
+
+n <- 10000
+
+people <- tibble(id = 1:n) |>
+  mutate(
+    motivation = rnorm(n, mean = 0, sd = 1),
+
+    p_degree = plogis(motivation),
+
+    degree = rbinom(
+      n,
+      size = 1,
+      prob = p_degree
+    ),
+
+    p_course = plogis(
+      -1.2 + degree + motivation
+    ),
+
+    course = rbinom(
+      n,
+      size = 1,
+      prob = p_course
+    ),
+
+    earnings = 40 +
+      2 * course +
+      4 * degree +
+      3 * motivation +
+      rnorm(n, mean = 0, sd = 7)
+  )
+```
+
+Earnings are measured in thousands of SEK. Consequently, the coefficient of 2 assigned to course participation corresponds to a causal effect of 2,000 SEK.
+
+Because motivation and degree influence both treatment assignment and earnings, a simple comparison between course participants and non-participants is expected to overestimate the true effect.
+
+<br>
+
+### Demonstrating Confounding
+
+I estimate three regression models:
+
+1. An unadjusted model predicting earnings from course participation.
+2. A model additionally controlling for university degree.
+3. A model controlling for both degree and motivation.
+
+```{r}
+#| label: tbl-observational
+#| tbl-cap: "Observational regression estimates with sequential adjustment for confounders"
+
+m1 <- lm(
+  earnings ~ course,
+  data = people
+)
+
+m2 <- lm(
+  earnings ~ course + degree,
+  data = people
+)
+
+m3 <- lm(
+  earnings ~ course + degree + motivation,
+  data = people
+)
+
+modelsummary(
+  list(
+    "Unadjusted" = m1,
+    "Degree adjusted" = m2,
+    "Fully adjusted" = m3
+  ),
+  statistic = "std.error",
+  gof_map = c("nobs", "r.squared"),
+  output = "markdown"
+)
+```
+
+The unadjusted model substantially overestimates the effect of course participation, producing an association of approximately **6,390 SEK** compared with the true causal effect of 2,000 SEK.
+
+After controlling for degree, the estimated coefficient decreases to approximately 4,230 SEK. Including motivation reduces it further to approximately 2,090 SEK.
+
+This illustrates **omitted-variable bias**: when variables influence both treatment participation and the outcome, their effects may be incorrectly attributed to the treatment.
+
+<br>
+
+### Introducing Random Treatment Assignment
+
+Next, I simulate a randomised experiment in which half of the 10,000 individuals are assigned to participate in the course.
+
+Unlike the observational setting, treatment assignment no longer depends on motivation or educational attainment.
+
+```{r}
+#| label: randomisation
+#| include: false
+
+drawn <- sample(1:n, size = n / 2)
+
+experiment <- tibble(id = 1:n) |>
+  mutate(
+    motivation = rnorm(n, mean = 0, sd = 1),
+
+    p_degree = plogis(motivation),
+
+    degree = rbinom(
+      n,
+      size = 1,
+      prob = p_degree
+    ),
+
+    course = if_else(
+      id %in% drawn,
+      1,
+      0
+    ),
+
+    earnings = 40 +
+      2 * course +
+      4 * degree +
+      3 * motivation +
+      rnorm(n, mean = 0, sd = 7)
+  )
+```
+
+To assess the effect of randomisation, I compare unadjusted and adjusted regression estimates.
+
+```{r}
+#| label: tbl-experiment
+#| tbl-cap: "Regression estimates following random treatment assignment"
+
+m4 <- lm(
+  earnings ~ course,
+  data = experiment
+)
+
+m5 <- lm(
+  earnings ~ course + degree + motivation,
+  data = experiment
+)
+
+modelsummary(
+  list(
+    "Randomised" = m4,
+    "Randomised + controls" = m5
+  ),
+  statistic = "std.error",
+  gof_map = c("nobs", "r.squared"),
+  output = "markdown"
+)
+```
+
+Following randomisation, the unadjusted estimate approaches the true causal effect, at approximately **2,180 SEK**.
+
+Adding degree and motivation changes the estimate only slightly, to approximately 2,140 SEK.
+
+Unlike in the observational setting, controlling for these characteristics is no longer necessary to eliminate systematic confounding because treatment assignment is independent of them in expectation.
+
+The remaining difference between the estimated and true effect reflects sampling variability.
+
+<br>
+
+### Evaluating Statistical Precision
+
+Randomisation addresses systematic confounding, but it does not eliminate sampling uncertainty.
+
+To demonstrate how precision depends on sample size and unexplained variation, I repeat the experiment under different conditions.
+
+```{r}
+#| label: simulation-function
+#| include: false
+
+simulate_experiment <- function(n, error_sd = 7) {
+
+  drawn <- sample(
+    1:n,
+    size = n / 2
+  )
+
+  tibble(id = 1:n) |>
+    mutate(
+      motivation = rnorm(n),
+
+      p_degree = plogis(motivation),
+
+      degree = rbinom(
+        n,
+        size = 1,
+        prob = p_degree
+      ),
+
+      course = if_else(
+        id %in% drawn,
+        1,
+        0
+      ),
+
+      earnings = 40 +
+        2 * course +
+        4 * degree +
+        3 * motivation +
+        rnorm(n, sd = error_sd)
+    )
+}
+```
+
+I first vary the sample size while holding the standard deviation of the error term constant.
+
+```{r}
+#| label: tbl-sample-size
+#| tbl-cap: "Precision of treatment-effect estimates across different sample sizes"
+
+sample_sizes <- c(100, 1000, 10000)
+
+sample_results <- map_dfr(
+  sample_sizes,
+  function(size) {
+
+    data <- simulate_experiment(size)
+
+    model <- lm(
+      earnings ~ course + degree + motivation,
+      data = data
+    )
+
+    tibble(
+      Sample_Size = size,
+      Estimate = coef(model)[["course"]],
+      SE = summary(model)$coefficients["course", "Std. Error"]
+    )
+  }
+)
+
+sample_results |>
+  knitr::kable(digits = 3)
+```
+
+As sample size increases, standard errors generally decrease, reflecting greater precision in estimating the treatment effect.
+
+I then hold sample size constant at 10,000 while varying the amount of unexplained variation in earnings.
+
+```{r}
+#| label: tbl-error-variance
+#| tbl-cap: "Precision of treatment-effect estimates under different levels of unexplained variation"
+
+error_levels <- c(3.5, 7, 14)
+
+error_results <- map_dfr(
+  error_levels,
+  function(error) {
+
+    data <- simulate_experiment(
+      n = 10000,
+      error_sd = error
+    )
+
+    model <- lm(
+      earnings ~ course + degree + motivation,
+      data = data
+    )
+
+    tibble(
+      Error_SD = error,
+      Estimate = coef(model)[["course"]],
+      SE = summary(model)$coefficients["course", "Std. Error"]
+    )
+  }
+)
+
+error_results |>
+  knitr::kable(digits = 3)
+```
+
+Greater unexplained variation increases standard errors, even when sample size remains unchanged.
+
+These simulations demonstrate that statistical precision depends on both the number of observations and the variability of the outcome that remains unexplained by the model.
+
+<br>
+
+### A Natural Experiment: The Earned Income Tax Credit
+
+The second part of the project applies causal inference methods to a real policy intervention.
+
+In 1993, the United States expanded the **Earned Income Tax Credit (EITC)**, increasing financial incentives for employment among eligible low-income families with children.
+
+Using Current Population Survey data from 1991–1996, I examine whether employment among mothers changed relative to women without children following the reform.
+
+Because treatment was not randomly assigned, the analysis uses a **difference-in-differences (DiD)** design.
+
+<br>
+
+### Difference-in-Differences Design
+
+The analysis compares two groups:
+
+- **Treatment group:** Women with children.
+- **Comparison group:** Women without children.
+
+Employment is observed before and after the EITC expansion.
+
+The DiD estimator is:
+
+$$
+\widehat{\delta}_{DiD}
+=
+(\bar{Y}_{T,post} - \bar{Y}_{T,pre})
+-
+(\bar{Y}_{C,post} - \bar{Y}_{C,pre})
+$$
+
+It measures the change in employment among mothers relative to the corresponding change among women without children.
+
+```{r}
+#| label: eitc-data
+#| include: false
+
+eitc <- read.csv("eitc.csv") |>
+  clean_names() |>
+  mutate(
+    mother = if_else(children > 0, 1, 0),
+    after = if_else(year >= 1994, 1, 0)
+  )
+```
+
+```{r}
+#| label: tbl-did
+#| tbl-cap: "Employment rates before and after the EITC expansion by motherhood status"
+
+eitc_summary <- eitc |>
+  group_by(mother, after) |>
+  summarise(
+    Employment_Rate = mean(work),
+    .groups = "drop"
+  ) |>
+  mutate(
+    Group = if_else(
+      mother == 1,
+      "Mothers",
+      "Women without children"
+    ),
+    Period = if_else(
+      after == 1,
+      "After reform",
+      "Before reform"
+    )
+  ) |>
+  select(
+    Group,
+    Period,
+    Employment_Rate
+  )
+
+eitc_summary |>
+  knitr::kable(digits = 3)
+```
+
+Employment among mothers increased from approximately **44.6% to 49.1%**, while employment among women without children decreased slightly from 57.5% to 57.3%.
+
+The difference-in-differences estimate is therefore approximately:
+
+$$
+4.5 - (-0.2) = 4.7
+\text{ percentage points}
+$$
+
+This suggests that employment among mothers increased by approximately 4.7 percentage points relative to women without children following the reform.
+
+<br>
+
+### Estimating the DiD Model
+
+I estimate a linear probability model including motherhood status, the post-reform period, and their interaction.
+
+The model is specified as:
+
+$$
+Y_i =
+\beta_0 +
+\beta_1 Mother_i +
+\beta_2 After_i +
+\beta_3(Mother_i \times After_i)
++
+\varepsilon_i
+$$
+
+The interaction coefficient, $\beta_3$, represents the difference-in-differences estimate.
+
+```{r}
+#| label: tbl-did-regression
+#| tbl-cap: "Difference-in-differences regression estimating employment changes following the EITC expansion"
+
+did_model <- lm(
+  work ~ mother * after,
+  data = eitc
+)
+
+modelsummary(
+  list("DiD model" = did_model),
+  statistic = "std.error",
+  gof_map = c("nobs", "r.squared"),
+  output = "markdown"
+)
+```
+
+The estimated interaction coefficient is approximately **0.05**, indicating a relative increase of around five percentage points in employment among mothers following the reform.
+
+However, a causal interpretation depends on whether the identifying assumptions of the DiD design are credible.
+
+<br>
+
+### Assessing the Parallel Trends Assumption
+
+The central assumption of difference-in-differences is that, without the policy intervention, employment in the treatment and comparison groups would have followed parallel trends.
+
+To assess its plausibility, I visualise employment rates across the full observation period.
+
+```{r}
+#| label: fig-parallel-trends
+#| fig-cap: "Employment trends among mothers and women without children before and after the EITC expansion, 1991–1996"
+
+eitc |>
+  group_by(year, mother) |>
+  summarise(
+    Employment_Rate = mean(work),
+    .groups = "drop"
+  ) |>
+  mutate(
+    Group = if_else(
+      mother == 1,
+      "Mothers",
+      "Women without children"
+    )
+  ) |>
+  ggplot(
+    aes(
+      x = year,
+      y = Employment_Rate,
+      colour = Group
+    )
+  ) +
+  geom_line(linewidth = 1) +
+  geom_point(size = 2) +
+  geom_vline(
+    xintercept = 1993.5,
+    linetype = "dashed",
+    colour = "grey50"
+  ) +
+  scale_x_continuous(
+    breaks = 1991:1996
+  ) +
+  labs(
+    x = "Year",
+    y = "Employment rate",
+    colour = NULL
+  )
+```
+
+The pre-reform employment trends between 1991 and 1993 appear approximately parallel, while the gap between the groups narrows after the reform.
+
+This pattern is consistent with a positive employment effect of the EITC expansion.
+
+However, parallel pre-treatment trends do not prove that the groups would have continued to follow parallel trends in the absence of the policy.
+
+<br>
+
+### Limitations and Causal Interpretation
+
+Several factors may challenge the causal interpretation of the DiD estimate:
+
+- **Non-random treatment eligibility:** Mothers and women without children may differ systematically in characteristics affecting employment.
+- **Concurrent changes:** Other economic or policy developments could have influenced the two groups differently.
+- **Changing group composition:** Changes in family structure or fertility decisions could affect the composition of the treatment and comparison groups.
+- **Parallel trends:** The assumption concerns unobserved counterfactual trends and cannot be conclusively verified using pre-treatment observations alone.
+
+Consequently, the estimated relative increase in employment is consistent with a positive effect of the EITC expansion, but its causal interpretation remains conditional on these assumptions.
+
+<br>
+
+### Conclusion
+
+This project demonstrates two complementary approaches to causal inference.
+
+The simulations show how confounding can substantially bias observational estimates and how randomisation can recover causal effects when treatment assignment is independent of potential outcomes.
+
+The difference-in-differences analysis illustrates how policy changes can provide opportunities for causal identification without random assignment, provided that the relevant assumptions are credible.
+
+The central methodological takeaway is that **causal inference depends on research design and identifying assumptions, not simply on the statistical model used**.
+
+**Skills demonstrated:** Data simulation · Confounding and omitted-variable bias · Randomised experiments · Statistical precision · Difference-in-differences · Policy evaluation · Parallel trends · Causal interpretations

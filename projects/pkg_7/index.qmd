@@ -1,0 +1,10 @@
+---
+title: "skimr"
+author: "Christian Geist"
+categories: [exploratory data analysis, data quality]
+description: "Exploratory data analysis and dataset summaries"
+---
+
+### Exploratory Data Analysis
+
+The `skimr` package provides compact summaries of datasets, including variable types, missing values, distributions, and descriptive statistics. It is particularly useful for initial data exploration and identifying potential data quality issues before further analysis.

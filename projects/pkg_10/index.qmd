@@ -1,0 +1,10 @@
+---
+title: "marginaleffects"
+author: "Christian Geist"
+categories: [statistical modelling, model interpretation]
+description: "Marginal effects and statistical model interpretation"
+---
+
+### Model Interpretation
+
+The `marginaleffects` package provides tools for interpreting statistical models through predictions, marginal effects, and comparisons. It is particularly useful for examining how changes in explanatory variables are associated with predicted outcomes, including in nonlinear regression models.

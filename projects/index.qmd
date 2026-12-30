@@ -1,35 +1,36 @@
 ---
 description: |
-
-  This page provides an overview of research and data-science projects completed during my studies in Computational Social Science and International Business.
+  An overview of my research projects and R programming work, showcasing my interests in computational social science, sustainability, and quantitative research.
 
 listing:
-
   - id: research
-  type: grid
-  image-height: 300px
-  max-description-length: 500
-  fields: [image, title, description]
-  contents:
-    - project_bachelor_thesis
-  grid-item-border: false
-
-
-
-  - id: rprojects
-    max-description-length: 220
-    image-height: 150px
+    type: grid
+    image-height: 300px
+    max-description-length: 500
     fields: [image, title, description]
     contents:
+      - project_proposal
+      - project_bachelor_thesis
+    grid-item-border: false
+
+  - id: rprojects
+    type: grid
+    image-height: 150px
+    max-description-length: 200
+    fields: [image, title, description]
+    contents:
+      - project_causal_inference
+      - project_regression_1
+      - project_regression_2
+      - project_regression_3
       - project_2
       - project_3
       - project_4
-    type: grid
     grid-item-border: false
 
   - id: packages
-    max-description-length: 80
-    image-height: 250px
+    type: table
+    max-description-length: 100
     fields: [title, description]
     contents:
       - pkg_1
@@ -38,29 +39,36 @@ listing:
       - pkg_4
       - pkg_5
       - pkg_6
-    type: table
-    grid-item-border: false
+      - pkg_7
+      - pkg_8
+      - pkg_9
+      - pkg_10
+      - pkg_11
     sort-ui: false
     filter-ui: false
-    
 ---
-# Research Projects
 
-These projects showcase my research interests in sustainability transitions, misinformation, food systems, and computational social science.
+## Research Projects
+
+Research exploring sustainability transitions, misinformation, and the social mechanisms shaping individual and collective behaviour.
 
 ::: {#research}
 :::
 
-# R Programming Projects
+<br>
 
-These projects demonstrate data cleaning, statistical modelling, visualization, and reproducible workflows in R.
+## R Programming Projects
+
+Projects demonstrating data preparation, statistical modelling, visualisation, and reproducible analytical workflows in R.
 
 ::: {#rprojects}
 :::
 
-# Packages
+<br>
 
-A collection of R packages I regularly use for data wrangling, visualization, modelling, and reporting.
+## Packages
+
+An overview of R packages used for data analysis, modelling, and visualisation.
 
 ::: {#packages}
 :::

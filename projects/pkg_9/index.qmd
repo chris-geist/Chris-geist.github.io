@@ -1,0 +1,10 @@
+---
+title: "modelsummary"
+author: "Christian Geist"
+categories: [statistical modelling, reporting]
+description: "Regression tables and statistical model reporting"
+---
+
+### Statistical Model Reporting
+
+The `modelsummary` package simplifies the presentation and comparison of statistical models in R. It produces structured regression tables, model summaries, and descriptive statistics, making analytical results easier to interpret, compare, and communicate.
