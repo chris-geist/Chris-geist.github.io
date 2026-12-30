@@ -71,11 +71,11 @@ image: profile.jpg
 ::: {.column width="60%"}
 # About Me
 
-I am an aspiring **computational social scientist** interested in the social, cultural, and economic mechanisms shaping sustainable societal transformation.
+I am an aspiring computational social scientist interested in the social, cultural, and economic mechanisms shaping human behaviour, social inequality, and sustainable societal transformation.
 
-My research focuses on questions such as why misinformation about plant-based protein diffuses online, how identities and moral-emotional narratives shape information sharing, and why individuals often fail to translate pro-environmental attitudes into behavior.
+My research interests include pro-environmental behaviour and sustainable consumption, particularly the gap between environmental attitudes and actual behaviour. I am interested in how social norms, identities, institutional contexts, and information environments influence individual decision-making, and how these mechanisms contribute to broader patterns of social change.
 
-Drawing on quantitative, qualitative, and computational methods, I seek to understand how social environments, institutions, markets, and digital platforms influence behavior and large-scale societal outcomes.
+I am particularly interested in applying quantitative and computational methods to these questions, combining perspectives from analytical sociology, behavioural research, and computational social science.
 
 Across academic research projects and data-intensive industry roles, I have developed experience in statistical analysis, computational methods, mixed-methods research, and evidence-based decision-making.
 

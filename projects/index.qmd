@@ -5,7 +5,8 @@ description: |
 listing:
   - id: research
     type: grid
-    image-height: 300px
+    grid-columns: 2
+    image-height: 300px  # Adjusted closer to a 3:2 ratio relative to column width
     max-description-length: 500
     fields: [image, title, description]
     contents:
@@ -15,7 +16,7 @@ listing:
 
   - id: rprojects
     type: grid
-    image-height: 150px
+    image-height: 180px  # Already close to a balanced 3:2 layout depending on card width
     max-description-length: 200
     fields: [image, title, description]
     contents:
@@ -55,7 +56,6 @@ Research exploring sustainability transitions, misinformation, and the social me
 ::: {#research}
 :::
 
-<br>
 
 ## R Programming Projects
 
@@ -64,7 +64,6 @@ Projects demonstrating data preparation, statistical modelling, visualisation, a
 ::: {#rprojects}
 :::
 
-<br>
 
 ## Packages
 

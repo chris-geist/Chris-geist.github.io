@@ -2,7 +2,7 @@
 title: "Leveraging Capitalism for Sustainable Diets? The Role of Hard Discounters in Germany's Protein Transition"
 author: "Christian Geist"
 categories: [research, sustainability, mixed-methods]
-image: "image.jpg"
+image: "thesis.png"
 description: "A mixed-methods investigation into the role of German hard discounters in promoting an inclusive transition toward sustainable diets."
 format:
   html:

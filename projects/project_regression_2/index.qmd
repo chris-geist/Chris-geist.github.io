@@ -3,7 +3,7 @@ title: "Multiple Linear Regression, Model Specification, and Diagnostics"
 author: "Christian Geist"
 categories: [R, statistics, regression, causal inference]
 description: "Applying multiple linear regression, theory-driven model specification, and diagnostic techniques to examine associations between education and violent offending."
-image: "image.jpg"
+image: "regression_2.png"
 format:
   html:
     toc: true

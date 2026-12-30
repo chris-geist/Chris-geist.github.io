@@ -3,7 +3,7 @@ title: "Exploring the Association Between Working Hours and Income in R"
 author: "Christian Geist"
 categories: [R, exploratory data analysis, regression]
 description: "Investigating the relationship between working hours and annual income using exploratory analysis, logarithmic transformations, and linear regression."
-image: "image.jpg"
+image: "hours.png"
 format:
   html:
     toc: true

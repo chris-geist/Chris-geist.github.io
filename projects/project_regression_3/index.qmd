@@ -3,7 +3,7 @@ title: "Interaction Effects, Nonlinear Relationships, and Logistic Regression"
 author: "Christian Geist"
 categories: [R, statistics, regression, data analysis]
 description: "Analysing gender differences in labour market outcomes using interaction models, nonlinear regression, logistic regression, and marginal effects."
-image: "image.jpg"
+image: "interaction.png"
 format:
   html:
     toc: true

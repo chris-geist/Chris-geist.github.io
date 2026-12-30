@@ -3,7 +3,7 @@ title: "Data Cleaning and Preparation of a Survey Dataset in R"
 author: "Christian Geist"
 categories: [R, data cleaning, data wrangling]
 description: "Cleaning a survey dataset by standardising variables, resolving inconsistent values, handling missing data, and removing duplicates."
-image: "image.jpg"
+image: "preparation.png"
 format:
   html:
     toc: true

@@ -3,7 +3,7 @@ title: "Causal Inference: Randomisation, Confounding, and Difference-in-Differen
 author: "Christian Geist"
 categories: [R, statistics, causal inference, policy evaluation]
 description: "Exploring causal identification through simulated experiments and a difference-in-differences analysis of the US Earned Income Tax Credit expansion."
-image: "image.jpg"
+image: "randomization.png"
 format:
   html:
     toc: true

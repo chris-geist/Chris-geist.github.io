@@ -3,7 +3,7 @@ title: "Exploratory Data Analysis, Correlation, and Simple Linear Regression"
 author: "Christian Geist"
 categories: [R, statistics, regression, data analysis]
 description: "Exploring relationships between student characteristics and exam performance using correlation analysis and simple linear regression in R."
-image: "image.jpg"
+image: "regression_1.png"
 format:
   html:
     toc: true

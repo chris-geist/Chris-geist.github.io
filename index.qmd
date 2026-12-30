@@ -1,5 +1,5 @@
 ---
-title: "Christian Geist"
+title: "Chris G."
 image: headshot.png
 about:
   id: hero-heading
@@ -9,20 +9,20 @@ about:
     - icon: linkedin
       text: LinkedIn
       href: https://www.linkedin.com/in/christian-geist-15803a213/
-    - icon: github
-      text: Github
-      href: https://github.com
+    - icon: mail
+      text: E-mail
+      href: mailto:christiangeist@mail.de
 ---
 ::: {#hero-heading}
 Hello, I am Chris,
 
 an aspiring [Computational Social Scientist](https://highlights.cis.upenn.edu/computational-social-science/ "Definition by UPenn").
 
-I am currently a Master's student at the [Institute for Analytical Sociology](https://liu.se/en/organisation/liu/iei/ias) at Linköping University, Sweden.
+I am currently pursuing a Master's degree at the [Institute for Analytical Sociology](https://liu.se/en/organisation/liu/iei/ias) at Linköping University, Sweden.
 
-My research interests lie in the social, cultural, and economic mechanisms shaping inclusive sustainability transitions. In particular, I am interested in the diffusion of misinformation surrounding plant-based protein, the role of identity, moral-emotional framing, and scientific cues in online discourse, and the mechanisms underlying attitude-behaviour gaps in high-consumption societies.
+My research interests lie at the intersection of social behaviour, inequality, and sustainability transitions. I am particularly interested in how social structures, cultural norms, identities, and information environments shape pro-environmental behaviour, sustainable consumption, and the distribution of opportunities and inequalities in societal transformation.
 
-This site serves as a digital CV and portfolio showcasing my research projects, analytical work, and applications of R for computational social science.
+This site serves as a digital CV and portfolio, showcasing my academic background, research interests, analytical projects, and applications of R in computational social science.
 
 Simply use the navigation pane on the left. Have fun exploring :)
 :::

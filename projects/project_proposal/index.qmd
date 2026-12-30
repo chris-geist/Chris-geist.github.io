@@ -2,7 +2,7 @@
 title: "Moral-Emotional Framing, Identity Protection, Scientific Authority Cues, and the Diffusion of Online Misinformation on Plant-Based Protein"
 author: "Christian Geist"
 categories: [research, misinformation, computational-social-science]
-image: "image.jpg"
+image: "proposal.png"
 description: "A computational social science research proposal examining how message characteristics influence the diffusion of misinformation about plant-based proteins."
 format:
   html:
