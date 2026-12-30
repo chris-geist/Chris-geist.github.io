@@ -1,5 +1,4 @@
 ---
-title: "Chris G."
 image: headshot.png
 about:
   id: hero-heading
